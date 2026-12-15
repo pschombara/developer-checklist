@@ -33,6 +33,11 @@ export const usePopupStorage = defineStore('popup', {
             await jiraStorage.load()
 
             const data = await this.fetchCurrentTab()
+
+            if (undefined === data) {
+                return
+            }
+
             this.currentUrl = data.url
             const issueStorage = useIssueStorage()
 
@@ -78,7 +83,7 @@ export const usePopupStorage = defineStore('popup', {
             this.currentIssue = issueKey
         },
         async fetchCurrentTab() {
-            const [tab] = await browser.tabs.query({active: true, currentWindow: true})
+            const [tab] = await chrome.tabs.query({active: true, currentWindow: true})
 
             return tab
         },

@@ -8,15 +8,14 @@ import IssueList from './Jira/IssueList.vue'
 import Debounce from '../../utils/debounce.ts'
 
 const jiraStorage = useJiraStorage()
-const i18n = browser.i18n
 const loaded = computed(() => {
     return jiraStorage.isLoaded
 })
 
 const text = {
-    general: browser.i18n.getMessage('General'),
-    checklists: browser.i18n.getMessage('Checklists'),
-    templates: browser.i18n.getMessage('Templates'),
+    general: chrome.i18n.getMessage('General'),
+    checklists: chrome.i18n.getMessage('Checklists'),
+    templates: chrome.i18n.getMessage('Templates'),
     issues: 'Issues',
 }
 

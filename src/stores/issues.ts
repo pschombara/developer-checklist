@@ -39,7 +39,7 @@ export const useIssueStorage = defineStore('issues', {
 
             this.loaded = false
 
-            const storageData = await browser.storage.local.get(null)
+            const storageData = await chrome.storage.local.get<Record<string, any>>(null)
             const regex = await this.getRegex
 
             const gitLabStorage = useGitLabStorage()
@@ -57,7 +57,7 @@ export const useIssueStorage = defineStore('issues', {
                     key: key,
                     checklist: issue.checklist,
                     ciBuilds: issue.ciBuilds.filter(build => undefined !== jenkinsStorage.getBuild(build.job)),
-                    mergeRequests: issue.mergeRequests.filter(mr =>  undefined !== gitLabStorage.getProject(mr.id)),
+                    mergeRequests: issue.mergeRequests.filter(mr => undefined !== gitLabStorage.getProject(mr.id)),
                     openTab: issue.openTab,
                     pinned: issue.pinned,
                     title: issue.title,
@@ -76,7 +76,7 @@ export const useIssueStorage = defineStore('issues', {
 
             this.loaded = true
         },
-        async reloadFromStorage(){
+        async reloadFromStorage() {
             this.issues = []
             await this.load(true)
         },
@@ -120,7 +120,7 @@ export const useIssueStorage = defineStore('issues', {
             delete clone.key
             storageData[issue.key] = clone
 
-            await browser.storage.local.set(storageData)
+            await chrome.storage.local.set(storageData)
         },
         /**
          * Removes the issues that were not used for the number of days set in the options. Pinned issues and
@@ -145,7 +145,7 @@ export const useIssueStorage = defineStore('issues', {
                 await this.removeIssue(issue.key)
             }
         },
-        async removeIssue(key){
+        async removeIssue(key) {
             const index = this.issues.findIndex(issue => issue.key === key)
 
             if (-1 === index) {
@@ -153,7 +153,7 @@ export const useIssueStorage = defineStore('issues', {
             }
 
             this.issues.splice(index, 1)
-            await browser.storage.local.remove(key)
+            await chrome.storage.local.remove(key)
         },
         async openIssue(key) {
             const issue = this.issues.find(item => item.key === key)
@@ -176,11 +176,11 @@ export const useIssueStorage = defineStore('issues', {
                 work: false,
             }
 
-            browser.scripting.executeScript(
+            chrome.scripting.executeScript(
                 {
                     target: {tabId: tab.id},
                     func: () => {
-                        return document.querySelector('h1[data-testid="issue.views.issue-base.foundation.summary.heading"]').innerText
+                        return document.querySelector<HTMLElement>('h1[data-testid="issue.views.issue-base.foundation.summary.heading"]').innerText
                     },
                 },
                 async injectionResult => {

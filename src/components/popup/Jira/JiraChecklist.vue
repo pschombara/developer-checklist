@@ -12,7 +12,7 @@ const property = defineProps<{
 const jiraStorage = useJiraStorage()
 const issueStorage = useIssueStorage()
 
-const checklist = computed(() => jiraStorage.getChecklist(property.uuid))
+const checklist = computed<any>(() => jiraStorage.getChecklist(property.uuid))
 const checked = computed(() => issueStorage.getIssue(property.issue).checklist)
 
 const isChecked = uuid => {
@@ -28,8 +28,8 @@ const checkGroupCompleted = uuid => {
         return false
     }
 
-    const data = Object.values(checklist.value.checklist).find(item => item.uid === uuid)
-    const entries = Object.values(data.items).map(item => item.id)
+    const data = Object.values<any>(checklist.value.checklist).find(item => item.uid === uuid)
+    const entries = Object.values<any>(data.items).map(item => item.id)
 
     return entries.every(val => checked.value[property.uuid].includes(val))
 }

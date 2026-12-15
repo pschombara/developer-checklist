@@ -5,14 +5,14 @@ import {computed, ref, watch} from 'vue'
 import {useIssueStorage} from '@/stores/issues'
 import {usePopupStorage} from '@/stores/popup'
 import {useMainStorage} from '@/stores/mainStorage'
-import {ChatStatusEnum} from "@/types/chat/enum/ChatStatusEnum";
+import {ChatStatusEnum} from '@/types/chat/enum/ChatStatusEnum'
 
 const chatStorage = useChatStorage()
 const issueStorage = useIssueStorage()
 const popUpStorage = usePopupStorage()
 const mainStorage = useMainStorage()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const client = ref(null)
 const room = ref(null)
@@ -64,7 +64,7 @@ const showSendButton = computed(() => {
 
 const openOptions = tab => {
     mainStorage.changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const send = async () => chatStorage.sendMessage(client.value, room.value, message.value, attachedIssues.value)
@@ -140,16 +140,16 @@ load()
                         <v-combobox
                             v-model="attachedIssues"
                             :items="issues"
-                            multiple="multiple"
+                            multiple
                             small-chips
                             hide-selected
                             label="Issue to attach (optional)"
                             variant="underlined"
                         >
-                            <template #selection="{item, parent}">
+                            <template #chip="{item, props}">
                                 <v-chip
-                                    closable="closable"
-                                    @click:close="parent.selectItem(item)"
+                                    v-bind="props"
+                                    closable
                                 >
                                     {{item}}
                                 </v-chip>

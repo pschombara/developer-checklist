@@ -7,7 +7,7 @@ yarn
 
 ### Compiles and hot-reloads for development
 ```
-yarn dev
+yarn dev   # rebuilds into dist/ on change; load dist/ as unpacked extension in Chrome, reload the extension after changes
 ```
 
 ### Compiles and minifies for production

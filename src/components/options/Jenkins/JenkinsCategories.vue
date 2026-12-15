@@ -3,7 +3,7 @@
 import {computed, ref} from 'vue'
 import {useJenkinsStorage} from '@/stores/jenkins.ts'
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const jenkinsStorage = useJenkinsStorage()
 
 const text = {
@@ -28,18 +28,18 @@ const categoryRules = [
 const defaultCategory = {name: ''}
 const searchCategory = ref('')
 const dialogDeleteCategory = ref(false)
-const deleteCategory = ref({})
+const deleteCategory = ref<Record<string, any>>({})
 const dialogCategory = ref({
     open: false,
     title: '',
-    current: null,
+    current: null as {name: string} | null,
     item: {...defaultCategory},
     saveButton: '',
 })
 
 const categoriesHeader = [
     { title: text.category, key: 'name' },
-    { title: '', key: 'actions', sortable: false, align:'end' },
+    { title: '', key: 'actions', sortable: false, align: 'end' as const },
 ]
 
 const categories = computed(() => {
@@ -83,7 +83,7 @@ const saveCategory = async event => {
     if (null === dialogCategory.value.current) {
         jenkinsStorage.addCategory(dialogCategory.value.item.name)
     } else {
-        jenkinsStorage.renameCategory(defaultCategory.value.current.name, dialogCategory.value.item.name)
+        jenkinsStorage.renameCategory(dialogCategory.value.current.name, dialogCategory.value.item.name)
     }
 
     closeDialogCategory()

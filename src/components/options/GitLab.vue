@@ -12,7 +12,7 @@ const jenkinsStorage = useJenkinsStorage()
 const loaded = computed(() => {
     return gitLabStorage.isLoaded
 })
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     host: i18n.getMessage('Host'),
@@ -93,17 +93,17 @@ const dialogDeleteProject = ref(false)
 const searchCategory = ref('')
 const searchProject = ref('')
 const dialogProject = ref({...defaultDialogProject})
-const deleteCategory = ref({})
-const deleteProject = ref({})
+const deleteCategory = ref<Record<string, any>>({})
+const deleteProject = ref<Record<string, any>>({})
 
 const categoriesHeader = [
     {title: text.category, key: 'name'},
-    {title: '', key: 'actions', sortable: false, align: 'end'},
+    {title: '', key: 'actions', sortable: false, align: 'end' as const},
 ]
 
 const projectsHeader = [
     {title: text.project, key: 'project', groupable: false},
-    {title: '', key: 'actions', sortable: false, align: 'end', groupable: false},
+    {title: '', key: 'actions', sortable: false, align: 'end' as const, groupable: false},
 ]
 
 const removeCategory = item => {
@@ -216,8 +216,7 @@ const saveCategory = async event => {
 
 const debounce = new Debounce()
 
-gitLabStorage.$subscribe(change => {
-
+gitLabStorage.$subscribe(() => {
     if (loaded.value) {
         debounce.debounce(gitLabStorage.save)
     }
@@ -322,7 +321,7 @@ v-model="host" :label="text.host" :rules="hostRules" clearable
                                 :headers="categoriesHeader"
                                 :items="categories"
                                 :search="searchCategory"
-                                :sort-by="['name']"
+                                :sort-by="[{key: 'name', order: 'asc'}]"
                             >
                                 <template #top>
                                     <v-toolbar flat>

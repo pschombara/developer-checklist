@@ -46,7 +46,7 @@ export const useJiraStorage = defineStore('jira', {
 
             this.loaded = false
 
-            const options = await browser.storage.local.get('optionsJira')
+            const options = await chrome.storage.local.get<Record<string, any>>('optionsJira')
 
             this.host = options.optionsJira.url
             this.cleanup = options.optionsJira.cleanup
@@ -87,7 +87,7 @@ export const useJiraStorage = defineStore('jira', {
             this.loaded = true
         },
         async save() {
-            await browser.storage.local.set({optionsJira: {
+            await chrome.storage.local.set({optionsJira: {
                 url: toRaw(this.host),
                 cleanup: toRaw(this.cleanup),
                 maximumIssues: toRaw(this.maximumIssues),
@@ -308,14 +308,14 @@ export const useJiraStorage = defineStore('jira', {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
-            browser.scripting.executeScript({
+            chrome.scripting.executeScript({
                 target: {tabId: tab.id},
                 func: async (comment, autoComment) => {
                     let commentArea = document.querySelector('.ak-editor-content-area > div[role=textbox]')
 
                     if (null === commentArea) {
                         document.dispatchEvent(new KeyboardEvent('keydown', {key: 'm'}))
-                        await new Promise(resolve => setTimeout(() => resolve(), 50))
+                        await new Promise(resolve => setTimeout(() => resolve(undefined), 50))
                         commentArea = document.querySelector('.ak-editor-content-area > div[role=textbox]')
                     }
 
@@ -329,7 +329,7 @@ export const useJiraStorage = defineStore('jira', {
                         return true
                     }
 
-                    document.querySelector('button[data-testid="comment-save-button"]')?.click()
+                    document.querySelector<HTMLButtonElement>('button[data-testid="comment-save-button"]')?.click()
 
                     return true
                 },

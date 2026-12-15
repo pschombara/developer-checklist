@@ -4,7 +4,7 @@ import {computed, ref} from 'vue'
 import {useCheatSheetStorage} from '@/stores/cheatSheet'
 import Debounce from '../../utils/debounce.ts'
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 let init = false
 
 const text = {
@@ -62,7 +62,7 @@ const items = computed(() => {
 const headers = [
     {title: text.label, key: 'label'},
     {title: text.commandOrContent, key: 'command'},
-    {title: '', key: 'actions', align: 'end'},
+    {title: '', key: 'actions', align: 'end' as const},
 ]
 
 const openCommand = command => {

@@ -11,19 +11,20 @@ const mainStorage = useMainStorage()
 const message = ref()
 const search = ref('')
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     close: i18n.getMessage('Close'),
     copiedToClipboard: i18n.getMessage('copiedToClipboard'),
     label: i18n.getMessage('Label'),
     commandOrContent: i18n.getMessage('commandOrContent'),
+    search: i18n.getMessage('Search'),
 }
 
 const headers = [
     {title: text.label, key: 'label'},
     {title: text.commandOrContent, key: 'command'},
-    {title: '', key: 'actions', align: 'end'},
+    {title: '', key: 'actions', align: 'end' as const},
 ]
 
 const cheats = computed(() => cheatSheetStorage.getItems)
@@ -36,7 +37,7 @@ const load = async () => {
 
 const openOptions = tab => {
     mainStorage.changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const copy = async item => {

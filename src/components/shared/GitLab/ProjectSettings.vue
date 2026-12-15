@@ -5,14 +5,14 @@ import {useJenkinsStorage} from '@/stores/jenkins'
 import {useGitLabStorage} from '@/stores/gitlab'
 
 const props = defineProps<{
-    project: object
+    project: Record<string, any>
 }>()
 const emits = defineEmits(['close'])
 
 const jenkinsStorage = useJenkinsStorage()
 const gitLabStorage = useGitLabStorage()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     category: i18n.getMessage('Category'),
@@ -38,6 +38,7 @@ const categories = computed(() => {
 })
 
 const projectData = ref(props.project)
+const projectForm = ref()
 
 const saveProject = async event => {
     const result = await event
@@ -94,6 +95,7 @@ load()
 
 <template>
     <v-form
+        ref="projectForm"
         validate-on="input"
         @submit.prevent="saveProject">
         <v-card>
@@ -106,7 +108,7 @@ load()
                     item-title="name"
                     item-value="name"
                     :rules="domainRules"
-                    @change="$refs.projectForm.validate()"
+                    @change="projectForm.validate()"
                 />
                 <v-text-field
                     v-model="projectData.item.project"

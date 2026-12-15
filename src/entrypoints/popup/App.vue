@@ -11,7 +11,7 @@ import GitlabPopup from '../../components/popup/GitlabPopup.vue'
 import ChatPopup from '../../components/popup/ChatPopup.vue'
 import CheatSheetPopup from '../../components/popup/CheatSheetPopup.vue'
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const loading = ref(true)
 const title = i18n.getMessage('extName')
 
@@ -37,8 +37,8 @@ const modules = computed(() => {
 })
 
 const openOptions = async tab => {
-    await browser.storage.local.set({'optionsTab': tab})
-    browser.runtime.openOptionsPage()
+    await chrome.storage.local.set({optionsTab: tab})
+    chrome.runtime.openOptionsPage()
 }
 
 const showTab = tab => {
@@ -61,9 +61,12 @@ const load = async () => {
     await checkTabIsLoaded(await popupStorage.fetchCurrentTab())
 }
 
-const checkTabIsLoaded = async tab => {
-    if ('complete' !== tab.status) {
-        setTimeout(async () => checkTabIsLoaded(await popupStorage.fetchCurrentTab()), 500)
+// Pages that never report "complete" (e.g. long polling) must not block the popup forever.
+const maxTabChecks = 10
+
+const checkTabIsLoaded = async (tab, attempt = 0) => {
+    if (tab && 'complete' !== tab.status && attempt < maxTabChecks) {
+        setTimeout(async () => checkTabIsLoaded(await popupStorage.fetchCurrentTab(), attempt + 1), 500)
         return
     }
 
@@ -79,7 +82,7 @@ load()
     <v-app>
         <v-container fluid>
             <div v-if="loading" class="text-center">
-                <v-progress-circular size="256" width="10" color="primary" indeterminate=""></v-progress-circular>
+                <v-progress-circular size="256" width="10" color="primary" indeterminate></v-progress-circular>
             </div>
             <div class="d-grid ga-4" v-else>
                 <div class="d-flex ga-2 align-center">

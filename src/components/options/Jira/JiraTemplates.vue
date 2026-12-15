@@ -5,7 +5,7 @@ import {useJiraStorage} from '@/stores/jira'
 
 const jiraStorage = useJiraStorage()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const text = {
     template: i18n.getMessage('Template'),
     templates: i18n.getMessage('Templates'),
@@ -64,7 +64,7 @@ const templates = computed(() => {
 
 const templateHeaders = [
     { title: text.template, key: 'template', sortable: false},
-    { title: '', key: 'actions', align: 'end', sortable: false},
+    { title: '', key: 'actions', align: 'end' as const, sortable: false},
 ]
 
 const openTemplate = template => {
@@ -149,7 +149,7 @@ const keyUpTemplateContent = e => {
 }
 
 const addToContent = text => {
-    if (-1 === editTemplate.value.content
+    if (-1 === editTemplate.value.position.start
         && editTemplate.value.position.start === editTemplate.value.position.end
     ) {
         editTemplate.value.content += text

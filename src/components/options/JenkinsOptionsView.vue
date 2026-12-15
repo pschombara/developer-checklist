@@ -8,7 +8,7 @@ import JenkinsBuilds from './Jenkins/JenkinsBuilds.vue'
 import Debounce from '../../utils/debounce.ts'
 
 const jenkinsStorage = useJenkinsStorage()
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const tab = ref(null)
 const loaded = computed(() => {
     return jenkinsStorage.isLoaded

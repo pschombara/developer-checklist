@@ -12,13 +12,12 @@ const jiraStorage = useJiraStorage()
 const popupStorage = usePopupStorage()
 const issueStorage = useIssueStorage()
 
-const i18n = browser.i18n
 const text = {
-    openWithIssue: browser.i18n.getMessage('openWithIssue'),
-    startWork: browser.i18n.getMessage('startWork'),
-    stopWork: browser.i18n.getMessage('stopWork'),
-    helpWork: browser.i18n.getMessage('helpWork'),
-    helpPin: browser.i18n.getMessage('helpPin'),
+    openWithIssue: chrome.i18n.getMessage('openWithIssue'),
+    startWork: chrome.i18n.getMessage('startWork'),
+    stopWork: chrome.i18n.getMessage('stopWork'),
+    helpWork: chrome.i18n.getMessage('helpWork'),
+    helpPin: chrome.i18n.getMessage('helpPin'),
 }
 
 const checklists = computed(() => jiraStorage.getChecklists.filter(checklist => checklist.enabled))
@@ -44,7 +43,7 @@ const stopWork = issue => issueStorage.stopWork(issue)
 
 const openOptions = tab => {
     useMainStorage().changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const load = async () => {

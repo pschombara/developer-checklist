@@ -1,11 +1,11 @@
 export class Discord {
-    static format (msg: string, issues: string[], jiraUrl: string, name: string) {
+    static format(msg: string, issues: string[], jiraUrl: string, name: string) {
         const field = {
             name: 'Issues',
             value: '',
         }
 
-        for (let issue of issues) {
+        for (const issue of issues) {
             field.value += `[${issue}](${jiraUrl}/browse/${issue})\n`
         }
 

@@ -14,7 +14,7 @@ const mainStorage = useMainStorage()
 const issueStorage = useIssueStorage()
 const jenkinsStorage = useJenkinsStorage()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const text = {
     openOptions: i18n.getMessage('openOptions'),
     project: i18n.getMessage('Project'),
@@ -24,7 +24,7 @@ const text = {
 const issueHeader = [
     { title: 'Project', key: 'id'},
     { title: 'Number', key: 'number'},
-    { title: '', key: 'action', sortable: false, align:'end'},
+    { title: '', key: 'action', sortable: false, align: 'end' as const},
 ]
 
 const optionsValid = ref(false)
@@ -67,7 +67,7 @@ const mergeUrl = computed(() => {
     return gitlabStorage.buildUrl(project.value, number.value, source, true)
 })
 
-const issueData = computed(() => issueStorage.getIssue(issue.value))
+const issueData = computed<any>(() => issueStorage.getIssue(issue.value))
 
 const issues = computed(() => {
     const data = _.cloneDeep(issueStorage.getIssues)
@@ -99,7 +99,7 @@ const load = async () => {
         return
     }
 
-    onHost.value = await gitlabStorage.onHost()
+    onHost.value = !!(await gitlabStorage.onHost())
     await gitlabStorage.checkUrl()
 
     project.value = gitlabStorage.currentProject
@@ -112,7 +112,7 @@ const load = async () => {
 
 const openOptions = tab => {
     mainStorage.changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const copy = async () => {
@@ -136,7 +136,7 @@ const openMergeRequest = (id, number) => {
         return
     }
 
-    browser.tabs.create({url})
+    chrome.tabs.create({url})
 }
 
 const copyMergeRequest = async (id, number, source) => {
@@ -163,7 +163,7 @@ const openJenkinsParamPage = (projectId, branch) => {
 
     const url = `${host}job/${ciBuild.job}/parambuild?delay=0sec&branch=${branch}`
 
-    browser.tabs.create({url})
+    chrome.tabs.create({url})
 }
 
 const hasCiBuild = projectId => {
@@ -260,7 +260,7 @@ load()
                 <v-col cols="12">
                     <v-data-table
                         v-if="issueData"
-                        :items="issueData.mergeRequests"
+                        :items="(issueData.mergeRequests as Record<string, any>[])"
                         :headers="issueHeader"
                         :items-per-page="itemsPerPage"
                     >

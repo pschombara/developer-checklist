@@ -8,12 +8,12 @@ const issueStorage = useIssueStorage()
 const issueHeader = [
     {title: 'Identifier', key: 'key', sortable: false},
     {title: 'Title', key: 'title', sortable: false},
-    {title: 'Last Update', key: 'date', align: 'end', sortable: false},
+    {title: 'Last Update', key: 'date', align: 'end' as const, sortable: false},
     {title: '', key: 'pinned', sortable: false},
-    {title: '', key: 'action', align: 'end', sortable: false},
+    {title: '', key: 'action', align: 'end' as const, sortable: false},
 ]
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     reload: i18n.getMessage('Reload'),

@@ -5,7 +5,7 @@ import {computed, ref} from 'vue'
 import {useJiraStorage} from '@/stores/jira.ts'
 import {useIconStorage} from '@/stores/icons.ts'
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const text = {
     name: i18n.getMessage('Name'),
     cancel: i18n.getMessage('Cancel'),
@@ -38,6 +38,7 @@ const openChecklistDialog = ref(false)
 const categoryId = ref<string>('')
 
 const dialogBtnSuccess = ref({
+    valid: false,
     open: false,
     item: {
         enabled: false,
@@ -49,6 +50,7 @@ const dialogBtnSuccess = ref({
 })
 
 const dialogBtnFailed = ref({
+    valid: false,
     open: false,
     item: {
         enabled: false,
@@ -68,10 +70,10 @@ const deleteCategory = ref({...defaultDeleteCategory})
 
 const categoriesHeader = [
     {title: text.name, key: 'title', sortable: false},
-    {title: '', key: 'actions', align: 'end', sortable: false},
+    {title: '', key: 'actions', align: 'end' as const, sortable: false},
 ]
 
-const checklist = computed(() => {
+const checklist = computed<any>(() => {
     return jiraStorage.getChecklist(props.uuid)
 })
 
@@ -195,14 +197,14 @@ const categoryInsertAfter = item => {
                         label="Icon"
                     >
                         <template #selection="{ item }">
-                            <v-icon :icon="'fas fa-' + item.value"></v-icon>
-                            <span class="ms-2">{{ item.value }}</span>
+                            <v-icon :icon="'fas fa-' + item"></v-icon>
+                            <span class="ms-2">{{ item }}</span>
                         </template>
-                        <template #item="{bindProps, item}">
+                        <template #item="{props, item}">
                             <v-list-item
-                                v-bind="bindProps"
-                                :prepend-icon="'fas fa-' + item.value"
-                                :title="item.value"></v-list-item>
+                                v-bind="props"
+                                :prepend-icon="'fas fa-' + item"
+                                :title="item"></v-list-item>
                         </template>
                     </v-combobox>
                 </v-col>
@@ -350,7 +352,7 @@ const categoryInsertAfter = item => {
             <v-row>
                 <v-col cols="12">
                     <v-data-table
-                        :items="checklist.checklist"
+                        :items="(checklist.checklist as Record<string, any>[])"
                         :headers="categoriesHeader"
                         :sort-by="[{key: 'sort', order: 'asc'}]"
                         :items-per-page=-1

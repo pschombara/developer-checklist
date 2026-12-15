@@ -3,7 +3,7 @@ import {toRaw} from 'vue'
 import {Uuid} from '../utils/uuid.ts'
 import {usePopupStorage} from './popup.ts'
 
-const checkRegex = /(view\/(?<category>.+)\/)?job\/(?<job>[^\/]+)/
+const checkRegex = /(view\/(?<category>.+)\/)?job\/(?<job>[^/]+)/
 
 export const useJenkinsStorage = defineStore('jenkins', {
     state: () => ({
@@ -33,7 +33,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
 
             this.loaded = false
 
-            const options = await browser.storage.local.get('optionsJenkins')
+            const options = await chrome.storage.local.get<Record<string, any>>('optionsJenkins')
 
             this.host = options.optionsJenkins.host
             this.categories = options.optionsJenkins.categories
@@ -52,7 +52,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
             this.loaded = true
         },
         async save() {
-            await browser.storage.local.set({optionsJenkins: {
+            await chrome.storage.local.set({optionsJenkins: {
                 host: toRaw(this.host),
                 categories: toRaw(this.categories),
                 builds: toRaw(this.builds),
@@ -147,14 +147,14 @@ export const useJenkinsStorage = defineStore('jenkins', {
                 return
             }
 
-            await new Promise(resolve => {
-                browser.scripting.executeScript(
+            await new Promise<void>(resolve => {
+                chrome.scripting.executeScript(
                     {
                         target: {tabId: tab.id},
                         func: () => {
                             const lastBuild = document.querySelector('.job')
 
-                            return parseInt(lastBuild.dataset.runid)
+                            return parseInt((lastBuild as HTMLElement).dataset.runid)
                         },
                     },
                     async injectionResult => {

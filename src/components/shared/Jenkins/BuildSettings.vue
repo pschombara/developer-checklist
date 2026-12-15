@@ -6,13 +6,13 @@ import {computed, ref} from 'vue'
 const jenkinsStore = useJenkinsStorage()
 
 const props = defineProps<{
-    build: object,
+    build: Record<string, any>,
     create: boolean,
 }>()
 
 const emits = defineEmits(['close'])
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     cancel: i18n.getMessage('Cancel'),
@@ -22,6 +22,7 @@ const text = {
     add: i18n.getMessage('Add'),
     save: i18n.getMessage('Save'),
     newBuild: i18n.getMessage('NewBuild'),
+    category: i18n.getMessage('Category'),
 }
 
 const categories = computed(() => {

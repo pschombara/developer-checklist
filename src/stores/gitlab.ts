@@ -33,7 +33,7 @@ export const useGitLabStorage = defineStore('gitLab', {
 
             this.loaded = false
 
-            const options = await browser.storage.local.get('optionsGitLab')
+            const options = await chrome.storage.local.get<Record<string, any>>('optionsGitLab')
 
             this.host = options.optionsGitLab.host
             this.categories = options.optionsGitLab.categories
@@ -96,7 +96,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             }
         },
         async save() {
-            await browser.storage.local.set({
+            await chrome.storage.local.set({
                 optionsGitLab: {
                     host: toRaw(this.host),
                     projects: toRaw(this.projects),
@@ -141,15 +141,15 @@ export const useGitLabStorage = defineStore('gitLab', {
             this.currentProject = project.uuid
             this.currentNumber = parseInt(matches.groups.number)
 
-            await new Promise(resolve => {
-                browser.scripting.executeScript(
+            await new Promise<void>(resolve => {
+                chrome.scripting.executeScript(
                     {
                         target: {tabId: tab.id},
                         func: () => {
                             const ref = document.querySelector('.js-source-branch-copy')
 
                             if (null !== ref) {
-                                return ref.dataset.clipboardText
+                                return (ref as HTMLElement).dataset.clipboardText
                             }
 
                             return null
@@ -176,7 +176,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             const tab = await popupStorage.fetchCurrentTab()
 
             const urlWithoutHost = tab.url.replace(this.host, '')
-            const matches = urlWithoutHost.match(/(?<category>[^\/]+)\/(?<project>[\w\W]+)\/-/)
+            const matches = urlWithoutHost.match(/(?<category>[^/]+)\/(?<project>[\w\W]+)\/-/)
 
             if (null === matches
                 || false === this.categories.includes(matches.groups.category)

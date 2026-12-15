@@ -10,17 +10,17 @@ const jiraStorage = useJiraStorage()
 const props = defineProps<{
     uuid: string,
     uid: string,
-    text: object
+    text: Record<string, any>
 }>()
 
 const emits = defineEmits(['close'])
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = props.text
 const header = [
     { title: text.name, key: 'text', sortable: false },
-    { title: '', key: 'actions', align: 'end', sortable: false},
+    { title: '', key: 'actions', align: 'end' as const, sortable: false},
 ]
 
 const nameRules = [
@@ -57,10 +57,8 @@ const getCategory = () => {
     checklist.value = {...jiraStorage.getCategory(props.uuid, props.uid)}
 }
 
-watch({
-    uid: () => {
-        getCategory()
-    },
+watch(() => props.uid, () => {
+    getCategory()
 })
 
 const startSort = item => sortItem.value = item

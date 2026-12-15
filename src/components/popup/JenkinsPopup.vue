@@ -8,7 +8,7 @@ import {useIssueStorage} from '@/stores/issues.js'
 import {useMainStorage} from '@/stores/mainStorage.js'
 import BuildSettings from '../shared/Jenkins/BuildSettings.vue'
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const optionsValid = ref(false)
 const issue = ref(null)
 const message = ref()
@@ -35,7 +35,7 @@ const text = {
 const issueHeader = [
     { title: 'Job', key: 'job'},
     { title: 'Build', key: 'build'},
-    { title: '', key: 'action', sortable: false, align: 'end'},
+    { title: '', key: 'action', sortable: false, align: 'end' as const},
 ]
 
 const jenkinsStorage = useJenkinsStorage()
@@ -72,7 +72,7 @@ const readyToCopy = computed(() => {
     return '' !== host && '' !== job.value && '' !== (build.value ?? '')
 })
 
-const issueData = computed(() => {
+const issueData = computed<any>(() => {
     return issueStorage.getIssue(issue.value)
 })
 
@@ -94,20 +94,20 @@ const load = async () => {
         return
     }
 
-    onHost.value = await jenkinsStorage.onHost()
+    onHost.value = !!(await jenkinsStorage.onHost())
     await jenkinsStorage.checkUrl()
 
     build.value = jenkinsStorage.getCurrentBuild
     job.value = jenkinsStorage.getCurrentJob
 
-    if (issues.value.length > 0 ) {
+    if (issues.value.length > 0) {
         issue.value = issues.value[0].key
     }
 }
 
 const openOptions = tab => {
     mainStorage.changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const copy = async () => {
@@ -142,7 +142,7 @@ const openBuild = (job, build) => {
         return
     }
 
-    browser.tabs.create({url})
+    chrome.tabs.create({url})
 }
 
 const copyBuild = async (job, build) => {
@@ -247,7 +247,7 @@ load()
                 <v-col cols="12">
                     <v-data-table
                         v-if="issueData"
-                        :items="issueData.ciBuilds"
+                        :items="(issueData.ciBuilds as Record<string, any>[])"
                         :headers="issueHeader"
                         :items-per-page="itemsPerPage"
                     >

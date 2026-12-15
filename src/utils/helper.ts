@@ -1,7 +1,7 @@
 import _ from 'lodash'
 
 export default class Helper {
-    static isURL(str: string, startsWith:string|null = null) {
+    static isURL(str: string, startsWith: string | null = null) {
         if ('' === str) {
             return true
         }
@@ -10,7 +10,7 @@ export default class Helper {
 
         try {
             url = new URL(str)
-        } catch (_) {
+        } catch {
             return false
         }
 
@@ -22,10 +22,10 @@ export default class Helper {
     }
 
     static sortBefore(list, item, ref, key) {
-        let previousSort = item.sort
-        let refSort = ref.sort
+        const previousSort = item.sort
+        const refSort = ref.sort
 
-        for (let listItem of list) {
+        for (const listItem of list) {
             if (listItem.sort >= refSort && listItem.sort < previousSort && listItem[key] !== item[key]) {
                 ++listItem.sort
             } else if (item[key] === listItem[key]) {
@@ -37,10 +37,10 @@ export default class Helper {
     }
 
     static sortAfter(list, item, ref, key) {
-        let previousSort = item.sort
-        let refSort = ref.sort
+        const previousSort = item.sort
+        const refSort = ref.sort
 
-        for (let listItem of list) {
+        for (const listItem of list) {
             if (listItem.sort > previousSort && listItem.sort <= refSort && listItem[key] !== item[key]) {
                 --listItem.sort
             } else if (item[key] === listItem[key]) {
@@ -56,7 +56,7 @@ export default class Helper {
 
         list = _.sortBy(list, ['sort'])
 
-        for (let entry of list) {
+        for (const entry of list) {
             entry.sort = index++
         }
 
@@ -64,10 +64,10 @@ export default class Helper {
     }
 
     static localeDate(timestamp) {
-        let date = new Date(timestamp * 1000)
+        const date = new Date(timestamp * 1000)
 
         return date.toLocaleString(
-            browser.i18n.getUILanguage(),
+            chrome.i18n.getUILanguage(),
             {day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'},
         )
     }

@@ -4,7 +4,7 @@ import {computed, ref} from 'vue'
 import {useIssueStorage} from '@/stores/issues.js'
 import {useJiraStorage} from '@/stores/jira.js'
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const text = {
     lastOpened: i18n.getMessage('lastOpenedIssues'),
     open: i18n.getMessage('openIssue'),
@@ -32,7 +32,7 @@ const jiraUrl = computed(() => jiraStorage.getUrl)
 const boards = computed(() => jiraStorage.getBoards.map(board => board.key))
 const board = ref('')
 
-const openIssue = issueNumber => browser.tabs.create({url: `${jiraUrl.value}/browse/${issueNumber}`})
+const openIssue = issueNumber => chrome.tabs.create({url: `${jiraUrl.value}/browse/${issueNumber}`})
 const issueNumber = ref(null)
 
 const checkButtonEnabled = () => '' !== (issueNumber.value ?? '') && boards.value.includes(board.value ?? '')
@@ -69,7 +69,7 @@ issueStorage.load()
                         type="number"
                         min="1"
                         variant="underlined"
-                        autofocus="autofocus"
+                        autofocus
                         @keyup.enter="open"
                     ></v-text-field>
                 </v-col>
@@ -83,7 +83,7 @@ issueStorage.load()
             <v-row  class="mt-3">
                 <template v-for="issue in issues" :key="issue.id">
                     <v-col cols="4">
-                        <v-btn :color="buttonColor(issue)" block="block" @click="openIssue(issue.key)">
+                        <v-btn :color="buttonColor(issue)" block @click="openIssue(issue.key)">
                             {{issue.key}}
                         </v-btn>
                     </v-col>

@@ -12,7 +12,7 @@ import Migration from '@/utils/migration'
 
 const loading = ref(true)
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     title: i18n.getMessage('extOptionsTitle'),
@@ -54,7 +54,7 @@ theme.registerThemeChanged(mainStorage.getThemeSchema, mainStorage.getThemeColor
 
 const modules = computed(() => mainStorage.getModules)
 
-const tab = computed( {
+const tab = computed({
     get() {
         return mainStorage.getOpenTab
     },
@@ -127,7 +127,6 @@ const fileSelected = async file => {
         return
     }
 
-
     const fileReader = new FileReader()
 
     fileReader.addEventListener('load', e => {
@@ -199,7 +198,7 @@ load()
         <v-main>
             <v-container fluid>
                 <v-overlay v-model="loading" opacity=".75" class="align-center justify-center">
-                    <v-progress-circular size="256" width="10" color="primary" indeterminate=""></v-progress-circular>
+                    <v-progress-circular size="256" width="10" color="primary" indeterminate></v-progress-circular>
                 </v-overlay>
                 <v-alert v-model="dialog.error.type" type="error" dismissible>
                     {{text.importWrongType}}

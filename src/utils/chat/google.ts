@@ -1,6 +1,6 @@
 export class Google {
     static format(msg: string, issues: string[], jiraUrl: string, name: string) {
-        let formattedMessage = {
+        const formattedMessage: Record<string, any> = {
             text: msg,
         }
 
@@ -36,7 +36,7 @@ export class Google {
             }
         }
 
-        for (let issue of issues) {
+        for (const issue of issues) {
             formattedMessage.cardsV2[0].card.sections[0].widgets[0].buttonList.buttons.push(
                 {
                     text: issue,

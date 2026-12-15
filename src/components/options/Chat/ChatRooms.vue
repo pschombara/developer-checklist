@@ -1,17 +1,18 @@
 <script lang="ts" setup>
 
+import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
 import {computed, ref} from 'vue'
 import Helper from '@/utils/helper.ts'
 import {useChatStorage} from '@/stores/chat.ts'
 
 const props = defineProps<{
-    client: string,
+    client: ClientProviderEnum,
     urlStart: string
 }>()
 
 const sortRoom = ref(null)
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     add: i18n.getMessage('Add'),
@@ -54,7 +55,7 @@ const urlRules = [
 const roomsHeader = [
     {title: 'Name', key: 'name', sortable: false, width: '15%'},
     {title: 'URL', key: 'url', sortable: false, width: '75%'},
-    {title: '', key: 'actions', align: 'end', sortable: false, width: '10%'},
+    {title: '', key: 'actions', align: 'end' as const, sortable: false, width: '10%'},
 ]
 
 const chatStorage = useChatStorage()
