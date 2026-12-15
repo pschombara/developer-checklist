@@ -29,7 +29,10 @@ export class Google {
         }
 
         if ('' !== name) {
-            formattedMessage.cardsV2[0].card.header.title = 'Issues (' + name + ')'
+            if (issues.length > 0) {
+                formattedMessage.cardsV2[0].card.header.title = 'Issues (' + name + ')'
+            }
+
             formattedMessage.sender = {
                 name: 'users/app',
                 displayName: name + ' (Checklist)',

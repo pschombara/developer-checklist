@@ -10,6 +10,11 @@ yarn
 yarn dev   # rebuilds into dist/ on change; load dist/ as unpacked extension in Chrome, reload the extension after changes
 ```
 
+### Run the unit tests
+```
+yarn test
+```
+
 ### Compiles and minifies for production
 ```
 yarn build
