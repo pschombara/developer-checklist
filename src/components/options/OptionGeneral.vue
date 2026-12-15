@@ -9,22 +9,22 @@ const mainStorage = useMainStorage()
 
 const themeSchema = computed({
     get: () => mainStorage.getThemeSchema,
-    set: value => mainStorage.setThemeSchema(value),
+    set: (value: string) => mainStorage.setThemeSchema(value),
 })
 const themeColor = computed({
     get: () => mainStorage.getThemeColor,
-    set: value => mainStorage.setThemeColor(value),
+    set: (value: string) => mainStorage.setThemeColor(value),
 })
 
 const defaultPopupItemsPerPage = computed({
     get: () => mainStorage.getDefaultPopupItemsPerPage,
-    set: value => mainStorage.changeDefaultPopupItemsPerPage(value),
+    set: (value: number) => mainStorage.changeDefaultPopupItemsPerPage(value),
 })
 
 const modules = computed(() => mainStorage.getModules)
 
-const switchChanged = (modul, event) => {
-    mainStorage.switchModule(modul, event.target.checked)
+const switchChanged = (modul: 'chat' | 'cheatSheet' | 'gitLab' | 'jenkins', event: Event) => {
+    mainStorage.switchModule(modul, (event.target as HTMLInputElement).checked)
 }
 
 </script>

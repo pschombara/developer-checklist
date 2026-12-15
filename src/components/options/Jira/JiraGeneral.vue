@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type {JiraBoard} from '@/types/storage'
+import type {SubmitEventPromise} from 'vuetify'
 import Helper from '../../../utils/helper'
 import {computed, ref} from 'vue'
 import {useJiraStorage} from '@/stores/jira'
@@ -31,13 +33,13 @@ const boardHeaders = [
 ]
 
 const urlRules = [
-    value => Helper.isURL(value) || i18n.getMessage('errUrlInvalid'),
+    (value: string) => Helper.isURL(value) || i18n.getMessage('errUrlInvalid'),
 ]
 
 const boardKeyRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => value.length <= 10 || i18n.getMessage('errMaxLength', '10'),
-    value => false === checkBoardKeyDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => value.length <= 10 || i18n.getMessage('errMaxLength', '10'),
+    (value: string) => false === checkBoardKeyDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const defaultBoard = {
@@ -52,7 +54,7 @@ const dialogBoard = ref({
     open: false,
     title: '',
     item: {...defaultBoard},
-    current: null,
+    current: null as JiraBoard | null,
     saveButton: '',
 })
 
@@ -99,7 +101,7 @@ const openNewBoard = () => {
     }
 }
 
-const openBoard = board => {
+const openBoard = (board: JiraBoard) => {
     dialogBoard.value = {
         open: true,
         title: i18n.getMessage('TitleUpdate', board.key),
@@ -119,7 +121,7 @@ const closeBoard = () => {
     }
 }
 
-const saveBoard = async event => {
+const saveBoard = async (event: SubmitEventPromise) => {
     const result = await event
 
     if (false === result.valid) {
@@ -149,12 +151,12 @@ const removeBoard = () => {
     closeDialogDeleteBoard()
 }
 
-const openDialogDeleteBoard = board => {
+const openDialogDeleteBoard = (board: JiraBoard) => {
     deleteBoard.value = board
     dialogDeleteBoard.value = true
 }
 
-const checkBoardKeyDuplicated = value => {
+const checkBoardKeyDuplicated = (value: string) => {
     if (null === value) {
         return false
     }

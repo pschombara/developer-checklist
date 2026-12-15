@@ -5,6 +5,7 @@ import {computed, ref, watch} from 'vue'
 import {useIssueStorage} from '@/stores/issues'
 import {usePopupStorage} from '@/stores/popup'
 import {useMainStorage} from '@/stores/mainStorage'
+import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
 import {ChatStatusEnum} from '@/types/chat/enum/ChatStatusEnum'
 
 const chatStorage = useChatStorage()
@@ -14,10 +15,10 @@ const mainStorage = useMainStorage()
 
 const i18n = chrome.i18n
 
-const client = ref(null)
-const room = ref(null)
-const message = ref(null)
-const attachedIssues = ref([])
+const client = ref<ClientProviderEnum | null>(null)
+const room = ref<string | null>(null)
+const message = ref<string | null>(null)
+const attachedIssues = ref<string[]>([])
 
 const clients = computed(() => chatStorage.getClients)
 
@@ -62,12 +63,18 @@ const showSendButton = computed(() => {
     return ChatStatusEnum.Ready === status.value || ChatStatusEnum.Progress === status.value
 })
 
-const openOptions = tab => {
+const openOptions = (tab: string) => {
     mainStorage.changeMainTab(tab)
     chrome.runtime.openOptionsPage()
 }
 
-const send = async () => chatStorage.sendMessage(client.value, room.value, message.value, attachedIssues.value)
+const send = async () => {
+    if (null === client.value || null === room.value || null === message.value) {
+        return
+    }
+
+    await chatStorage.sendMessage(client.value, room.value, message.value, attachedIssues.value)
+}
 
 load()
 </script>

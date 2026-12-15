@@ -9,7 +9,7 @@ import Debounce from '../../utils/debounce.ts'
 
 const jenkinsStorage = useJenkinsStorage()
 const i18n = chrome.i18n
-const tab = ref(null)
+const tab = ref<string | null>(null)
 const loaded = computed(() => {
     return jenkinsStorage.isLoaded
 })

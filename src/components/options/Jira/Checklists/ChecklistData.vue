@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {ChecklistCategory} from '@/types/storage'
 import InnerList from './InnerList.vue'
 import {computed, ref} from 'vue'
 import {useJiraStorage} from '@/stores/jira.ts'
@@ -25,7 +26,7 @@ const text = {
 }
 
 const textRules = [
-    value => value.length <= 15 || i18n.getMessage('errMaxLength', '15'),
+    (value: string) => value.length <= 15 || i18n.getMessage('errMaxLength', '15'),
 ]
 
 const props = defineProps<{uuid: string}>()
@@ -33,9 +34,9 @@ const props = defineProps<{uuid: string}>()
 const jiraStorage = useJiraStorage()
 const iconStorage = useIconStorage()
 
-const sortChecklist = ref(null)
+const sortChecklist = ref<ChecklistCategory | null>(null)
 const openChecklistDialog = ref(false)
-const categoryId = ref<string>('')
+const categoryId = ref<string | number | null>(null)
 
 const dialogBtnSuccess = ref({
     valid: false,
@@ -61,7 +62,7 @@ const dialogBtnFailed = ref({
 })
 
 const defaultDeleteCategory = {
-    uid: null,
+    uid: null as string | number | null,
     title: '',
     open: false,
 }
@@ -134,7 +135,7 @@ const saveButtonFailed = () => {
     closeButtonFailedDialog()
 }
 
-const openDialogDeleteCategory = category => {
+const openDialogDeleteCategory = (category: ChecklistCategory) => {
     deleteCategory.value = {
         uid: category.uid,
         title: category.title,
@@ -145,28 +146,40 @@ const openDialogDeleteCategory = category => {
 const closeDialogDeleteCategory = () => deleteCategory.value = {...defaultDeleteCategory}
 
 const removeCategory = () => {
+    if (null === deleteCategory.value.uid) {
+        return
+    }
+
     jiraStorage.removeCategory(props.uuid, deleteCategory.value.uid)
     closeDialogDeleteCategory()
 }
 
-const categoryStartSort = checklist => sortChecklist.value = checklist
+const categoryStartSort = (checklist: ChecklistCategory) => sortChecklist.value = checklist
 const categoryCancelSort = () => sortChecklist.value = null
 
-const openCategory = uid => {
+const openCategory = (uid: string | number | null) => {
     categoryId.value = uid
     openChecklistDialog.value = true
 }
 
 const closeCategory = () => {
-    categoryId.value = ''
+    categoryId.value = null
     openChecklistDialog.value = false
 }
 
-const categoryInsertBefore = item => {
+const categoryInsertBefore = (item: ChecklistCategory) => {
+    if (null === sortChecklist.value) {
+        return
+    }
+
     jiraStorage.categorySortBefore(props.uuid, sortChecklist.value.uid, item.uid)
 }
 
-const categoryInsertAfter = item => {
+const categoryInsertAfter = (item: ChecklistCategory) => {
+    if (null === sortChecklist.value) {
+        return
+    }
+
     jiraStorage.categorySortAfter(props.uuid, sortChecklist.value.uid, item.uid)
 }
 </script>
@@ -352,7 +365,7 @@ const categoryInsertAfter = item => {
             <v-row>
                 <v-col cols="12">
                     <v-data-table
-                        :items="(checklist.checklist as Record<string, any>[])"
+                        :items="(checklist.checklist as ChecklistCategory[])"
                         :headers="categoriesHeader"
                         :sort-by="[{key: 'sort', order: 'asc'}]"
                         :items-per-page=-1
@@ -423,14 +436,14 @@ const categoryInsertAfter = item => {
                                 variant="plain"
                                 icon="fas fa-sort-up"
                                 size="small"
-                                :disabled="item.sort - 1 === sortChecklist.sort"
+                                :disabled="(item.sort ?? 0) - 1 === sortChecklist.sort"
                                 @click="categoryInsertBefore(item)"></v-btn>
                             <v-btn
                                 v-if="sortChecklist && sortChecklist.uid !== item.uid"
                                 variant="plain"
                                 icon="fas fa-sort-down"
                                 size="small"
-                                :disabled="item.sort + 1 === sortChecklist.sort"
+                                :disabled="(item.sort ?? 0) + 1 === sortChecklist.sort"
                                 @click="categoryInsertAfter(item)"></v-btn>
                             <v-btn
                                 v-if="sortChecklist && sortChecklist.uid === item.uid"

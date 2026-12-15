@@ -48,7 +48,7 @@ const load = async () => {
     await chatStorage.load()
     init = true
 
-    selectedClient.value = chatStorage.getClients.find(item => item.main).client ?? 'google'
+    selectedClient.value = chatStorage.getClients.find(item => item.main)?.client ?? ClientProviderEnum.google
 }
 
 load()

@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 
+import type {SubmitEventPromise} from 'vuetify'
+import type {Room} from '@/types/chat/room'
 import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
 import {computed, ref} from 'vue'
 import Helper from '@/utils/helper.ts'
@@ -10,7 +12,7 @@ const props = defineProps<{
     urlStart: string
 }>()
 
-const sortRoom = ref(null)
+const sortRoom = ref<Room | null>(null)
 
 const i18n = chrome.i18n
 
@@ -24,7 +26,7 @@ const text = {
 
 const defaultRoom = {
     open: false,
-    id: null,
+    id: null as string | null,
     name: '',
     url: '',
     title: '',
@@ -33,7 +35,7 @@ const defaultRoom = {
 
 const defaultDelete = {
     open: false,
-    id: null,
+    id: null as string | null,
     name: '',
 }
 
@@ -41,15 +43,15 @@ const editRoom = ref({...defaultRoom})
 const deleteRoom = ref({...defaultDelete})
 
 const nameRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => value.length <= 20 || i18n.getMessage('errMaxLength', '20'),
-    value => false === checkDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => value.length <= 20 || i18n.getMessage('errMaxLength', '20'),
+    (value: string) => false === checkDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const urlRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => Helper.isURL(value, props.urlStart) || i18n.getMessage('errUrlInvalid'),
-    value => value.length <= 500 || i18n.getMessage('errMaxLength', '500'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => Helper.isURL(value, props.urlStart) || i18n.getMessage('errUrlInvalid'),
+    (value: string) => value.length <= 500 || i18n.getMessage('errMaxLength', '500'),
 ]
 
 const roomsHeader = [
@@ -64,7 +66,7 @@ const rooms = computed(() => {
     return chatStorage.getRooms(props.client)
 })
 
-const startSort = item => {
+const startSort = (item: Room) => {
     sortRoom.value = item
 }
 
@@ -72,15 +74,23 @@ const closeSort = () => {
     sortRoom.value = null
 }
 
-const sortBefore = item => {
+const sortBefore = (item: Room) => {
+    if (null === sortRoom.value) {
+        return
+    }
+
     chatStorage.roomSortBefore(props.client, item.id, sortRoom.value.id)
 }
 
-const sortAfter = item => {
+const sortAfter = (item: Room) => {
+    if (null === sortRoom.value) {
+        return
+    }
+
     chatStorage.roomSortAfter(props.client, item.id, sortRoom.value.id)
 }
 
-const openRoom = item => {
+const openRoom = (item: Room) => {
     editRoom.value = {
         open: true,
         id: item.id,
@@ -100,7 +110,7 @@ const openAddRoom = () => {
     editRoom.value.open = true
 }
 
-const saveRoom = async event => {
+const saveRoom = async (event: SubmitEventPromise) => {
     const result = await event
 
     if (false === result.valid) {
@@ -116,7 +126,7 @@ const saveRoom = async event => {
     closeRoom()
 }
 
-const openDeleteRoom = item => {
+const openDeleteRoom = (item: Room) => {
     deleteRoom.value = {
         open: true,
         id: item.id,
@@ -129,10 +139,14 @@ const closeDeleteRoom = () => {
 }
 
 const removeRoom = () => {
+    if (null === deleteRoom.value.id) {
+        return
+    }
+
     chatStorage.removeRoom(props.client, deleteRoom.value.id)
 }
 
-const checkDuplicated = value => {
+const checkDuplicated = (value: string) => {
     const room = chatStorage.getRooms(props.client).find(room => room.name === value)
 
     if (undefined === room) {

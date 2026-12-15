@@ -19,7 +19,7 @@ const text = {
     issues: 'Issues',
 }
 
-const tab = ref(null)
+const tab = ref<string | null>(null)
 const debounce = new Debounce()
 
 jiraStorage.$subscribe(() => {

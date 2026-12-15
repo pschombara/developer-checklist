@@ -23,8 +23,8 @@ export default class Helper {
         return 'http:' === url.protocol || 'https:' === url.protocol
     }
 
-    static sortBefore<T extends Sortable>(list: T[], item: T | undefined, ref: T | undefined, key: keyof T) {
-        if (undefined === item || undefined === ref) {
+    static sortBefore<T extends Sortable>(list: T[], item: T | null | undefined, ref: T | null | undefined, key: keyof T) {
+        if (undefined === item || null === item || undefined === ref || null === ref) {
             return
         }
 
@@ -42,8 +42,8 @@ export default class Helper {
         this.resort(list)
     }
 
-    static sortAfter<T extends Sortable>(list: T[], item: T | undefined, ref: T | undefined, key: keyof T) {
-        if (undefined === item || undefined === ref) {
+    static sortAfter<T extends Sortable>(list: T[], item: T | null | undefined, ref: T | null | undefined, key: keyof T) {
+        if (undefined === item || null === item || undefined === ref || null === ref) {
             return
         }
 

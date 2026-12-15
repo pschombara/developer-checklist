@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 
+import type {CheatSheetItem} from '@/types/storage'
+import type {SubmitEventPromise} from 'vuetify'
 import {computed, ref} from 'vue'
 import {useCheatSheetStorage} from '@/stores/cheatSheet'
 import Debounce from '../../utils/debounce.ts'
@@ -24,14 +26,14 @@ const text = {
 const searchCommand = ref('')
 
 const labelRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => value.length <= 30 || i18n.getMessage('errMaxLength', '30'),
-    value => false === checkDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => value.length <= 30 || i18n.getMessage('errMaxLength', '30'),
+    (value: string) => false === checkDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const commandRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => value.length <= 128 || i18n.getMessage('errMaxLength', '128'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => value.length <= 128 || i18n.getMessage('errMaxLength', '128'),
 ]
 
 const defaultCommand = {
@@ -46,7 +48,7 @@ const defaultDialog = {
     valid: false,
     title: '',
     item: {...defaultCommand},
-    current: null,
+    current: null as CheatSheetItem | null,
     saveButton: text.add,
 }
 const dialogCommand = ref({...defaultDialog})
@@ -65,7 +67,7 @@ const headers = [
     {title: '', key: 'actions', align: 'end' as const},
 ]
 
-const openCommand = command => {
+const openCommand = (command: CheatSheetItem) => {
     dialogCommand.value = {
         open: true,
         valid: true,
@@ -91,7 +93,7 @@ const closeCommand = () => {
     dialogCommand.value = {...defaultDialog}
 }
 
-const openDialogDeleteCommand = command => {
+const openDialogDeleteCommand = (command: CheatSheetItem) => {
     deleteCommand.value = {...command}
     dialogDeleteCommand.value = true
 }
@@ -101,12 +103,12 @@ const closeDialogDeleteCommand = () => {
     dialogDeleteCommand.value = false
 }
 
-const removeCommand = command => {
+const removeCommand = (command: CheatSheetItem) => {
     cheatSheetStorage.removeCommand(command.label)
     closeDialogDeleteCommand()
 }
 
-const saveCommand = async event => {
+const saveCommand = async (event: SubmitEventPromise) => {
     const result = await event
 
     if (false === result.valid) {
@@ -122,7 +124,7 @@ const saveCommand = async event => {
     closeCommand()
 }
 
-const checkDuplicated = value => {
+const checkDuplicated = (value: string) => {
     let command = cheatSheetStorage.getItems.find(item => item.label === value)
 
     if (undefined === command) {

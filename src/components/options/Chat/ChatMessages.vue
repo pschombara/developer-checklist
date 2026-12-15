@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 
+import type {SubmitEventPromise} from 'vuetify'
+import type {Message} from '@/types/chat/message'
 import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
 import {computed, ref} from 'vue'
 import {useChatStorage} from '@/stores/chat'
@@ -21,32 +23,32 @@ const text = {
 
 const defaultDeleteMsg = {
     open: false,
-    id: null,
+    id: null as string | null,
     name: '',
 }
 
 const defaultEditMsg = {
     open: false,
-    id: null,
+    id: null as string | null,
     name: '',
     content: '',
     title: '',
     saveButton: text.add,
 }
 
-const sortMsg = ref(null)
+const sortMsg = ref<Message | null>(null)
 const editMsg = ref({...defaultEditMsg})
 const deleteMsg = ref({...defaultDeleteMsg})
 
 const nameRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => value.length <= 20 || i18n.getMessage('errMaxLength', '20'),
-    value => false === checkDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => value.length <= 20 || i18n.getMessage('errMaxLength', '20'),
+    (value: string) => false === checkDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const contentRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => value.length <= 200 || i18n.getMessage('errMaxLength', '200'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => value.length <= 200 || i18n.getMessage('errMaxLength', '200'),
 ]
 
 const chatStorage = useChatStorage()
@@ -63,7 +65,7 @@ const messagesHeader = computed(() => {
     ]
 })
 
-const startSort = item => {
+const startSort = (item: Message) => {
     sortMsg.value = item
 }
 
@@ -71,15 +73,23 @@ const closeSort = () => {
     sortMsg.value = null
 }
 
-const sortBefore = item => {
+const sortBefore = (item: Message) => {
+    if (null === sortMsg.value) {
+        return
+    }
+
     chatStorage.messageSortBefore(props.client, item.id, sortMsg.value.id)
 }
 
-const sortAfter = item => {
+const sortAfter = (item: Message) => {
+    if (null === sortMsg.value) {
+        return
+    }
+
     chatStorage.messageSortAfter(props.client, item.id, sortMsg.value.id)
 }
 
-const openMessage = item => {
+const openMessage = (item: Message) => {
     editMsg.value = {
         open: true,
         id: item.id,
@@ -99,7 +109,7 @@ const openAddMessage = () => {
     editMsg.value.open = true
 }
 
-const openDeleteMessage = item => {
+const openDeleteMessage = (item: Message) => {
     deleteMsg.value = {
         open: true,
         id: item.id,
@@ -111,7 +121,7 @@ const closeDeleteMessage = () => {
     deleteMsg.value = {...defaultDeleteMsg}
 }
 
-const checkDuplicated = value => {
+const checkDuplicated = (value: string) => {
     const msg = chatStorage.getMessages(props.client).find(item => item.name === value)
 
     if (undefined === msg) {
@@ -126,14 +136,18 @@ const checkDuplicated = value => {
 }
 
 const removeMessage = () => {
+    if (null === deleteMsg.value.id) {
+        return
+    }
+
     chatStorage.removeMessage(props.client, deleteMsg.value.id)
     closeDeleteMessage()
 }
 
-const saveMessage = async event => {
+const saveMessage = async (event: SubmitEventPromise) => {
     const result = await event
 
-    if (false === result) {
+    if (false === result.valid) {
         return
     }
 

@@ -27,7 +27,7 @@ const tabs = [
     { id: 'cheatSheet', name: 'Cheat Sheet', icon: 'fas fa-terminal' },
 ]
 
-const tab = ref(null)
+const tab = ref<string | null>(null)
 const optionsValid = computed(() => {
     return popupStorage.hasValidOptions
 })
@@ -36,13 +36,13 @@ const modules = computed(() => {
     return mainStorage.getModules
 })
 
-const openOptions = async tab => {
+const openOptions = async (tab: string) => {
     await chrome.storage.local.set({optionsTab: tab})
     chrome.runtime.openOptionsPage()
 }
 
-const showTab = tab => {
-    return modules.value[tab.id] ?? true
+const showTab = (tab: {id: string}) => {
+    return (modules.value as Record<string, boolean>)[tab.id] ?? true
 }
 
 const checkSwitchTab = () => {
@@ -64,7 +64,7 @@ const load = async () => {
 // Pages that never report "complete" (e.g. long polling) must not block the popup forever.
 const maxTabChecks = 10
 
-const checkTabIsLoaded = async (tab, attempt = 0) => {
+const checkTabIsLoaded = async (tab: chrome.tabs.Tab | undefined, attempt = 0) => {
     if (tab && 'complete' !== tab.status && attempt < maxTabChecks) {
         setTimeout(async () => checkTabIsLoaded(await popupStorage.fetchCurrentTab(), attempt + 1), 500)
         return

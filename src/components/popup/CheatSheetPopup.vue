@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {CheatSheetItem} from '@/types/storage'
 import CopiedToClipboard from './mixed/CopiedToClipboard.vue'
 import {computed, ref} from 'vue'
 import {useCheatSheetStorage} from '@/stores/cheatSheet'
@@ -35,12 +36,12 @@ const load = async () => {
     await mainStorage.load()
 }
 
-const openOptions = tab => {
+const openOptions = (tab: string) => {
     mainStorage.changeMainTab(tab)
     chrome.runtime.openOptionsPage()
 }
 
-const copy = async item => {
+const copy = async (item: CheatSheetItem) => {
     await navigator.clipboard.writeText(item.command)
     message.value.show()
 }

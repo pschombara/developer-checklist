@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {Issue} from '@/types/storage'
 import {computed, ref} from 'vue'
 import {useIssueStorage} from '@/stores/issues.js'
 import {useJiraStorage} from '@/stores/jira.js'
@@ -32,8 +33,8 @@ const jiraUrl = computed(() => jiraStorage.getUrl)
 const boards = computed(() => jiraStorage.getBoards.map(board => board.key))
 const board = ref('')
 
-const openIssue = issueNumber => chrome.tabs.create({url: `${jiraUrl.value}/browse/${issueNumber}`})
-const issueNumber = ref(null)
+const openIssue = (issueNumber: string) => chrome.tabs.create({url: `${jiraUrl.value}/browse/${issueNumber}`})
+const issueNumber = ref<string | null>(null)
 
 const checkButtonEnabled = () => '' !== (issueNumber.value ?? '') && boards.value.includes(board.value ?? '')
 
@@ -45,9 +46,9 @@ const open = () => {
     openIssue(`${board.value}-${issueNumber.value}`)
 }
 
-board.value = jiraStorage.getBoards.find(board => board.default).key
+board.value = jiraStorage.getBoards.find(board => board.default)?.key ?? ''
 
-const buttonColor = item => item.pinned ? 'primary' : 'secondary'
+const buttonColor = (item: Issue) => item.pinned ? 'primary' : 'secondary'
 
 jiraStorage.load()
 issueStorage.load()

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {SubmitEventPromise} from 'vuetify'
 import {useJenkinsStorage} from '@/stores/jenkins.js'
 import {computed, ref} from 'vue'
 
@@ -30,21 +31,21 @@ const categories = computed(() => {
 })
 
 const buildNameRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => false === checkBuildDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => false === checkBuildDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const buildJobRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
 ]
 
 const buildTypeRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
 ]
 
 const buildData = ref(props.build)
 
-const saveBuild = async event => {
+const saveBuild = async (event: SubmitEventPromise) => {
     const result = await event
 
     if (false === result.valid) {
@@ -71,7 +72,7 @@ const saveBuild = async event => {
     emits('close')
 }
 
-const checkBuildDuplicated = value => {
+const checkBuildDuplicated = (value: string) => {
     if (null === value) {
         return false
     }

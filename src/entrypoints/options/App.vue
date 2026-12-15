@@ -80,7 +80,7 @@ watch(modules, () => {
     }
 })
 
-const showTab = tab => modules.value[tab.id] ?? true
+const showTab = (tab: {id: string}) => (modules.value as Record<string, boolean>)[tab.id] ?? true
 const themeSchemaChanged = () => theme.changeSchema(mainStorage.getThemeSchema)
 const themeColorChanged = () => theme.changeColor(mainStorage.getThemeColor)
 const openRestore = () => dialog.value.restore = true
@@ -112,8 +112,14 @@ const triggerExport = async () => {
 
 const openFileInput = () => importConfig.value.click()
 
-const fileSelected = async file => {
+const fileSelected = async (files: File | File[]) => {
     closeAlerts()
+
+    const file = Array.isArray(files) ? files[0] : files
+
+    if (!file) {
+        return
+    }
 
     if (file.size <= 0) {
         dialog.value.error.empty = true

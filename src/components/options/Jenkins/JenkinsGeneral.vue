@@ -14,7 +14,7 @@ const text = {
 }
 
 const hostRules = [
-    value => Helper.isURL(value) || i18n.getMessage('errUrlInvalid'),
+    (value: string) => Helper.isURL(value) || i18n.getMessage('errUrlInvalid'),
 ]
 
 const jenkinsStorage = useJenkinsStorage()

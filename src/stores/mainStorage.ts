@@ -74,7 +74,7 @@ export const useMainStorage = defineStore('mainStorage', {
             this.openTab = openTab.optionsTab ?? 'main'
             await chrome.storage.local.set({optionsTab: 'main'})
         },
-        switchModule(module: ModuleEnum, checked: boolean) {
+        switchModule(module: `${ModuleEnum}`, checked: boolean) {
             this.modules[module] = checked
             this.updateInStorage()
         },

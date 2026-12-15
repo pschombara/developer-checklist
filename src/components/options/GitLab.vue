@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type {GitLabProject} from '@/types/storage'
+import type {SubmitEventPromise} from 'vuetify'
 import Helper from '../../utils/helper'
 import {useGitLabStorage} from '@/stores/gitlab.js'
 import {computed, ref} from 'vue'
@@ -33,12 +35,12 @@ const text = {
 }
 
 const hostRules = [
-    value => Helper.isURL(value) || i18n.getMessage('errUrlInvalid'),
+    (value: string) => Helper.isURL(value) || i18n.getMessage('errUrlInvalid'),
 ]
 
 const categoryRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => false === checkCategoryDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => false === checkCategoryDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const host = computed({
@@ -60,22 +62,24 @@ const categories = computed(() => {
     })
 })
 
-const defaultCategory = {
+type CategoryItem = {name: string}
+
+const defaultCategory: CategoryItem = {
     name: '',
 }
 
 const defaultProject = {
-    domain: null,
-    project: null,
-    uuid: null,
-    ciBuild: null,
+    domain: null as string | null,
+    project: null as string | null,
+    uuid: null as string | null,
+    ciBuild: null as string | null,
 }
 
 const defaultDialogCategory = {
     open: false,
     title: '',
     item: {...defaultCategory},
-    current: null,
+    current: null as CategoryItem | null,
     saveButton: '',
 }
 
@@ -83,7 +87,7 @@ const defaultDialogProject = {
     open: false,
     title: '',
     item: {...defaultProject},
-    current: null,
+    current: null as GitLabProject | null,
     saveButton: '',
 }
 
@@ -93,8 +97,8 @@ const dialogDeleteProject = ref(false)
 const searchCategory = ref('')
 const searchProject = ref('')
 const dialogProject = ref({...defaultDialogProject})
-const deleteCategory = ref<Record<string, any>>({})
-const deleteProject = ref<Record<string, any>>({})
+const deleteCategory = ref<CategoryItem>({...defaultCategory})
+const deleteProject = ref<GitLabProject>({uuid: '', ciBuild: '', domain: '', project: ''})
 
 const categoriesHeader = [
     {title: text.category, key: 'name'},
@@ -106,34 +110,34 @@ const projectsHeader = [
     {title: '', key: 'actions', sortable: false, align: 'end' as const, groupable: false},
 ]
 
-const removeCategory = item => {
+const removeCategory = (item: CategoryItem) => {
     gitLabStorage.removeCategory(item.name)
     closeDialogDeleteCategory()
 }
 
-const removeProject = item => {
+const removeProject = (item: GitLabProject) => {
     gitLabStorage.removeProject(item.uuid)
     closeDialogDeleteProject()
 }
 
-const openDialogDeleteCategory = item => {
+const openDialogDeleteCategory = (item: CategoryItem) => {
     dialogDeleteCategory.value = true
     deleteCategory.value = {...item}
 }
 
 const closeDialogDeleteCategory = () => {
     dialogDeleteCategory.value = false
-    deleteCategory.value = {}
+    deleteCategory.value = {...defaultCategory}
 }
 
-const openDialogDeleteProject = item => {
+const openDialogDeleteProject = (item: GitLabProject) => {
     deleteProject.value = item
     dialogDeleteProject.value = true
 }
 
 const closeDialogDeleteProject = () => {
     dialogDeleteProject.value = false
-    deleteProject.value = {}
+    deleteProject.value = {uuid: '', ciBuild: '', domain: '', project: ''}
 }
 
 const closeDialogCategory = () => {
@@ -161,7 +165,7 @@ const openNewProject = () => {
     }
 }
 
-const openCategory = category => {
+const openCategory = (category: CategoryItem) => {
     dialogCategory.value = {
         open: true,
         title: i18n.getMessage('TitleUpdate', category.name),
@@ -171,7 +175,7 @@ const openCategory = category => {
     }
 }
 
-const openProject = project => {
+const openProject = (project: GitLabProject) => {
     dialogProject.value = {
         open: true,
         title: i18n.getMessage('TitleUpdate', project.project),
@@ -186,7 +190,7 @@ const closeProject = () => {
     dialogProject.value.current = null
 }
 
-const checkCategoryDuplicated = value => {
+const checkCategoryDuplicated = (value: string) => {
     if (false === gitLabStorage.getCategories.map(x => x.toLowerCase()).includes(value.toLowerCase())) {
         return false
     }
@@ -198,7 +202,7 @@ const checkCategoryDuplicated = value => {
     return value !== dialogCategory.value.current.name
 }
 
-const saveCategory = async event => {
+const saveCategory = async (event: SubmitEventPromise) => {
     const result = await event
 
     if (false === result.valid) {
