@@ -67,7 +67,7 @@ export default class Helper {
         let date = new Date(timestamp * 1000)
 
         return date.toLocaleString(
-            browser.i18n.getUILanguage(),
+            chrome.i18n.getUILanguage(),
             {day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'},
         )
     }

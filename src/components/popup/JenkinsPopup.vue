@@ -8,7 +8,7 @@ import {useIssueStorage} from '@/stores/issues.js'
 import {useMainStorage} from '@/stores/mainStorage.js'
 import BuildSettings from '../shared/Jenkins/BuildSettings.vue'
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const optionsValid = ref(false)
 const issue = ref(null)
 const message = ref()
@@ -107,7 +107,7 @@ const load = async () => {
 
 const openOptions = tab => {
     mainStorage.changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const copy = async () => {
@@ -142,7 +142,7 @@ const openBuild = (job, build) => {
         return
     }
 
-    browser.tabs.create({url})
+    chrome.tabs.create({url})
 }
 
 const copyBuild = async (job, build) => {

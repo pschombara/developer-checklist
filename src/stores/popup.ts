@@ -78,7 +78,7 @@ export const usePopupStorage = defineStore('popup', {
             this.currentIssue = issueKey
         },
         async fetchCurrentTab() {
-            const [tab] = await browser.tabs.query({active: true, currentWindow: true})
+            const [tab] = await chrome.tabs.query({active: true, currentWindow: true})
 
             return tab
         },

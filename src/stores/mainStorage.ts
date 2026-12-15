@@ -23,7 +23,7 @@ export const useMainStorage = defineStore('mainStorage', {
         defaultPopupItemsPerPage: -1,
         openTab: '',
         optionTabs: [
-            { id: 'main', name: browser.i18n.getMessage('general'), icon: 'fas fa-cogs', settings: true },
+            { id: 'main', name: chrome.i18n.getMessage('general'), icon: 'fas fa-cogs', settings: true },
             { id: 'jira', name: 'Jira', icon: 'fab fa-jira', settings: true },
             { id: 'jenkins', name: 'Jenkins', icon: 'fab fa-jenkins', settings: true },
             { id: 'gitLab', name: 'GitLab', icon: 'fab fa-gitlab', settings: true },
@@ -42,7 +42,7 @@ export const useMainStorage = defineStore('mainStorage', {
     },
     actions: {
         async load () {
-            browser.storage.onChanged.addListener((changes, area) => {
+            chrome.storage.onChanged.addListener((changes, area) => {
                 if ('local' !== area) {
                     return
                 }
@@ -58,7 +58,7 @@ export const useMainStorage = defineStore('mainStorage', {
 
             await migration.migrate()
 
-            let result = await browser.storage.local.get('optionsMain')
+            let result = await chrome.storage.local.get('optionsMain')
 
             if (undefined === result.optionsMain) {
                 result = await this.restore()
@@ -70,9 +70,9 @@ export const useMainStorage = defineStore('mainStorage', {
             this.defaultPopupItemsPerPage = result.optionsMain.defaultPopupItemsPerPage
             window.dispatchEvent(new CustomEvent('themeChanged', {detail: {schema: this.themeSchema, color: this.themeColor}}))
 
-            const openTab = await browser.storage.local.get('optionsTab')
+            const openTab = await chrome.storage.local.get('optionsTab')
             this.openTab = openTab.optionsTab ?? 'main'
-            await browser.storage.local.set({optionsTab: 'main'})
+            await chrome.storage.local.set({optionsTab: 'main'})
         },
         switchModule (module: ModuleEnum, checked: boolean) {
             this.modules[module] = checked
@@ -87,7 +87,7 @@ export const useMainStorage = defineStore('mainStorage', {
             this.updateInStorage()
         },
         updateInStorage() {
-            browser.storage.local.set({'optionsMain': {
+            chrome.storage.local.set({'optionsMain': {
                 modules: this.modules,
                 theme: {
                     schema: this.themeSchema,
@@ -100,18 +100,18 @@ export const useMainStorage = defineStore('mainStorage', {
             this.openTab = tab
         },
         async changeMainTab (tab: string) {
-            await browser.storage.local.set({optionsTab: tab})
+            await chrome.storage.local.set({optionsTab: tab})
         },
         changeDefaultPopupItemsPerPage(items: number) {
             this.defaultPopupItemsPerPage = items
             this.updateInStorage()
         },
         async restore(){
-            const configRequest = await fetch(browser.runtime.getURL('config.json'))
+            const configRequest = await fetch(chrome.runtime.getURL('config.json'))
             const config = await configRequest.json()
 
-            await browser.storage.local.clear()
-            await browser.storage.local.set(config)
+            await chrome.storage.local.clear()
+            await chrome.storage.local.set(config)
 
             return config
         },
@@ -122,7 +122,7 @@ export const useMainStorage = defineStore('mainStorage', {
 
             for (const module of exportModules) {
                 const name = `options${module[0].toUpperCase()}${module.slice(1)}`
-                const config = await browser.storage.local.get(name)
+                const config = await chrome.storage.local.get(name)
 
                 exportConfig[name] = config[name]
             }
@@ -138,7 +138,7 @@ export const useMainStorage = defineStore('mainStorage', {
                 storeOptions[name] = importData[name]
             }
 
-            await browser.storage.local.set(storeOptions)
+            await chrome.storage.local.set(storeOptions)
         },
     },
 })

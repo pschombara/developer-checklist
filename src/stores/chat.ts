@@ -89,7 +89,7 @@ export const useChatStorage = defineStore('chat', {
     },
     actions: {
         async load (){
-            const options = await browser.storage.local.get('optionsChat')
+            const options = await chrome.storage.local.get('optionsChat')
 
             this.init(options.optionsChat)
         },
@@ -263,7 +263,7 @@ export const useChatStorage = defineStore('chat', {
             Helper.resort(this.clients[client].rooms)
         },
         async save() {
-            await browser.storage.local.set({optionsChat: toRaw(this.clients)})
+            await chrome.storage.local.set({optionsChat: toRaw(this.clients)})
         },
         async sendMessage(client: ClientProviderEnum, roomId: string, messageId: string, issueKeys: string[]) {
             const jiraStorage = useJiraStorage()
@@ -289,10 +289,10 @@ export const useChatStorage = defineStore('chat', {
 
             const permissionUrl = new URL(room.url)
 
-            let granted = await browser.permissions.contains({origins: [permissionUrl.origin + '/*']});
+            let granted = await chrome.permissions.contains({origins: [permissionUrl.origin + '/*']});
 
             if (false === granted) {
-                granted = await browser.permissions.request({origins: [permissionUrl.origin + '/*']})
+                granted = await chrome.permissions.request({origins: [permissionUrl.origin + '/*']})
             }
 
             if (false === granted) {

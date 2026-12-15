@@ -13,7 +13,7 @@ const issueHeader = [
     {title: '', key: 'action', align: 'end', sortable: false},
 ]
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     reload: i18n.getMessage('Reload'),

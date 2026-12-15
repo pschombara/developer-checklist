@@ -12,7 +12,7 @@ const issueStorage = useIssueStorage()
 const popUpStorage = usePopupStorage()
 const mainStorage = useMainStorage()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const client = ref(null)
 const room = ref(null)
@@ -64,7 +64,7 @@ const showSendButton = computed(() => {
 
 const openOptions = tab => {
     mainStorage.changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const send = async () => chatStorage.sendMessage(client.value, room.value, message.value, attachedIssues.value)

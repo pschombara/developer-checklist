@@ -4,7 +4,7 @@ import {computed, ref} from 'vue'
 import {useJiraStorage} from '@/stores/jira'
 
 const jiraStorage = useJiraStorage()
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const text = {
     host: i18n.getMessage('Host'),
     issues: i18n.getMessage('IssuesInProgress'),

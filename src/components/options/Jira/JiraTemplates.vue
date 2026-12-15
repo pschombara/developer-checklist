@@ -5,7 +5,7 @@ import {useJiraStorage} from '@/stores/jira'
 
 const jiraStorage = useJiraStorage()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const text = {
     template: i18n.getMessage('Template'),
     templates: i18n.getMessage('Templates'),

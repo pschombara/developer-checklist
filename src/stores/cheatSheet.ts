@@ -10,7 +10,7 @@ export const useCheatSheetStorage = defineStore('cheatSheet', {
     },
     actions: {
         async load() {
-            const options = await browser.storage.local.get('optionsCheatSheet')
+            const options = await chrome.storage.local.get('optionsCheatSheet')
 
             options.optionsCheatSheet.forEach(item => {
                 this.items.push({label: item.label, command: item.command})
@@ -37,7 +37,7 @@ export const useCheatSheetStorage = defineStore('cheatSheet', {
             }
         },
         async save() {
-            await browser.storage.local.set({optionsCheatSheet: toRaw(this.items)})
+            await chrome.storage.local.set({optionsCheatSheet: toRaw(this.items)})
         },
     },
 })

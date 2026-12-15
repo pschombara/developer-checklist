@@ -11,7 +11,7 @@ const mainStorage = useMainStorage()
 const message = ref()
 const search = ref('')
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     close: i18n.getMessage('Close'),
@@ -36,7 +36,7 @@ const load = async () => {
 
 const openOptions = tab => {
     mainStorage.changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const copy = async item => {

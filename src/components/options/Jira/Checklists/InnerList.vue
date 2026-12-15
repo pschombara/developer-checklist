@@ -15,7 +15,7 @@ const props = defineProps<{
 
 const emits = defineEmits(['close'])
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = props.text
 const header = [

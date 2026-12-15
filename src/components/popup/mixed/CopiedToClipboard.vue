@@ -3,8 +3,8 @@
 import {ref} from 'vue'
 
 const text = {
-    close: browser.i18n.getMessage('Close'),
-    copiedToClipboard: browser.i18n.getMessage('copiedToClipboard'),
+    close: chrome.i18n.getMessage('Close'),
+    copiedToClipboard: chrome.i18n.getMessage('copiedToClipboard'),
 }
 
 const visible = ref(false)

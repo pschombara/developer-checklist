@@ -12,7 +12,7 @@ const emits = defineEmits(['close'])
 const jenkinsStorage = useJenkinsStorage()
 const gitLabStorage = useGitLabStorage()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     category: i18n.getMessage('Category'),

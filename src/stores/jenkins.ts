@@ -33,7 +33,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
 
             this.loaded = false
 
-            const options = await browser.storage.local.get('optionsJenkins')
+            const options = await chrome.storage.local.get('optionsJenkins')
 
             this.host = options.optionsJenkins.host
             this.categories = options.optionsJenkins.categories
@@ -52,7 +52,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
             this.loaded = true
         },
         async save() {
-            await browser.storage.local.set({optionsJenkins: {
+            await chrome.storage.local.set({optionsJenkins: {
                 host: toRaw(this.host),
                 categories: toRaw(this.categories),
                 builds: toRaw(this.builds),
@@ -148,7 +148,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
             }
 
             await new Promise(resolve => {
-                browser.scripting.executeScript(
+                chrome.scripting.executeScript(
                     {
                         target: {tabId: tab.id},
                         func: () => {

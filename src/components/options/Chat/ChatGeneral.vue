@@ -8,8 +8,8 @@ const props = defineProps<{
 }>()
 
 const text = {
-    main: browser.i18n.getMessage('MainClient'),
-    enabled: browser.i18n.getMessage('ClientEnabled'),
+    main: chrome.i18n.getMessage('MainClient'),
+    enabled: chrome.i18n.getMessage('ClientEnabled'),
 }
 
 const chatStorage = useChatStorage()

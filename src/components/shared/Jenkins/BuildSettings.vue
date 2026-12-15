@@ -12,7 +12,7 @@ const props = defineProps<{
 
 const emits = defineEmits(['close'])
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     cancel: i18n.getMessage('Cancel'),

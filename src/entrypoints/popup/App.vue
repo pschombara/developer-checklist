@@ -11,7 +11,7 @@ import GitlabPopup from '../../components/popup/GitlabPopup.vue'
 import ChatPopup from '../../components/popup/ChatPopup.vue'
 import CheatSheetPopup from '../../components/popup/CheatSheetPopup.vue'
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const loading = ref(true)
 const title = i18n.getMessage('extName')
 
@@ -37,8 +37,8 @@ const modules = computed(() => {
 })
 
 const openOptions = async tab => {
-    await browser.storage.local.set({'optionsTab': tab})
-    browser.runtime.openOptionsPage()
+    await chrome.storage.local.set({'optionsTab': tab})
+    chrome.runtime.openOptionsPage()
 }
 
 const showTab = tab => {

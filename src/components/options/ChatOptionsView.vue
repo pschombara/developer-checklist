@@ -31,9 +31,9 @@ const clients = [
 const selectedClient = ref()
 
 const text = {
-    rooms: browser.i18n.getMessage('Rooms'),
-    messages: browser.i18n.getMessage('Messages'),
-    general: browser.i18n.getMessage('General'),
+    rooms: chrome.i18n.getMessage('Rooms'),
+    messages: chrome.i18n.getMessage('Messages'),
+    general: chrome.i18n.getMessage('General'),
 }
 
 const debounce = new Debounce()

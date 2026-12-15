@@ -14,7 +14,7 @@ const mainStorage = useMainStorage()
 const issueStorage = useIssueStorage()
 const jenkinsStorage = useJenkinsStorage()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 const text = {
     openOptions: i18n.getMessage('openOptions'),
     project: i18n.getMessage('Project'),
@@ -112,7 +112,7 @@ const load = async () => {
 
 const openOptions = tab => {
     mainStorage.changeMainTab(tab)
-    browser.runtime.openOptionsPage()
+    chrome.runtime.openOptionsPage()
 }
 
 const copy = async () => {
@@ -136,7 +136,7 @@ const openMergeRequest = (id, number) => {
         return
     }
 
-    browser.tabs.create({url})
+    chrome.tabs.create({url})
 }
 
 const copyMergeRequest = async (id, number, source) => {
@@ -163,7 +163,7 @@ const openJenkinsParamPage = (projectId, branch) => {
 
     const url = `${host}job/${ciBuild.job}/parambuild?delay=0sec&branch=${branch}`
 
-    browser.tabs.create({url})
+    chrome.tabs.create({url})
 }
 
 const hasCiBuild = projectId => {

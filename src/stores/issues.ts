@@ -39,7 +39,7 @@ export const useIssueStorage = defineStore('issues', {
 
             this.loaded = false
 
-            const storageData = await browser.storage.local.get(null)
+            const storageData = await chrome.storage.local.get(null)
             const regex = await this.getRegex
 
             const gitLabStorage = useGitLabStorage()
@@ -120,7 +120,7 @@ export const useIssueStorage = defineStore('issues', {
             delete clone.key
             storageData[issue.key] = clone
 
-            await browser.storage.local.set(storageData)
+            await chrome.storage.local.set(storageData)
         },
         /**
          * Removes the issues that were not used for the number of days set in the options. Pinned issues and
@@ -153,7 +153,7 @@ export const useIssueStorage = defineStore('issues', {
             }
 
             this.issues.splice(index, 1)
-            await browser.storage.local.remove(key)
+            await chrome.storage.local.remove(key)
         },
         async openIssue(key) {
             const issue = this.issues.find(item => item.key === key)
@@ -176,7 +176,7 @@ export const useIssueStorage = defineStore('issues', {
                 work: false,
             }
 
-            browser.scripting.executeScript(
+            chrome.scripting.executeScript(
                 {
                     target: {tabId: tab.id},
                     func: () => {

@@ -12,7 +12,7 @@ const jenkinsStorage = useJenkinsStorage()
 const loaded = computed(() => {
     return gitLabStorage.isLoaded
 })
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     host: i18n.getMessage('Host'),

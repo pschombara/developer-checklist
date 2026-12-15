@@ -33,7 +33,7 @@ export const useGitLabStorage = defineStore('gitLab', {
 
             this.loaded = false
 
-            const options = await browser.storage.local.get('optionsGitLab')
+            const options = await chrome.storage.local.get('optionsGitLab')
 
             this.host = options.optionsGitLab.host
             this.categories = options.optionsGitLab.categories
@@ -96,7 +96,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             }
         },
         async save() {
-            await browser.storage.local.set({
+            await chrome.storage.local.set({
                 optionsGitLab: {
                     host: toRaw(this.host),
                     projects: toRaw(this.projects),
@@ -142,7 +142,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             this.currentNumber = parseInt(matches.groups.number)
 
             await new Promise(resolve => {
-                browser.scripting.executeScript(
+                chrome.scripting.executeScript(
                     {
                         target: {tabId: tab.id},
                         func: () => {

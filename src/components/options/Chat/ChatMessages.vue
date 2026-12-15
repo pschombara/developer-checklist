@@ -7,7 +7,7 @@ const props = defineProps<{
     client: string
 }>()
 
-const i18n = browser.i18n
+const i18n = chrome.i18n
 
 const text = {
     add: i18n.getMessage('Add'),

@@ -21,7 +21,7 @@ const vuetify = createVuetify({
         themes: themes,
     },
     locale: {
-        current: browser.i18n.getUILanguage(),
+        current: chrome.i18n.getUILanguage(),
         fallback: 'en',
         messages: { en, de },
     },
