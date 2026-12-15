@@ -24,7 +24,7 @@ const text = {
 const issueHeader = [
     { title: 'Project', key: 'id'},
     { title: 'Number', key: 'number'},
-    { title: '', key: 'action', sortable: false, align: 'end'},
+    { title: '', key: 'action', sortable: false, align: 'end' as const},
 ]
 
 const optionsValid = ref(false)
@@ -67,7 +67,7 @@ const mergeUrl = computed(() => {
     return gitlabStorage.buildUrl(project.value, number.value, source, true)
 })
 
-const issueData = computed(() => issueStorage.getIssue(issue.value))
+const issueData = computed<any>(() => issueStorage.getIssue(issue.value))
 
 const issues = computed(() => {
     const data = _.cloneDeep(issueStorage.getIssues)
@@ -99,7 +99,7 @@ const load = async () => {
         return
     }
 
-    onHost.value = await gitlabStorage.onHost()
+    onHost.value = !!(await gitlabStorage.onHost())
     await gitlabStorage.checkUrl()
 
     project.value = gitlabStorage.currentProject
@@ -260,7 +260,7 @@ load()
                 <v-col cols="12">
                     <v-data-table
                         v-if="issueData"
-                        :items="issueData.mergeRequests"
+                        :items="(issueData.mergeRequests as Record<string, any>[])"
                         :headers="issueHeader"
                         :items-per-page="itemsPerPage"
                     >

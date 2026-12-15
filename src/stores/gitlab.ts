@@ -33,7 +33,7 @@ export const useGitLabStorage = defineStore('gitLab', {
 
             this.loaded = false
 
-            const options = await chrome.storage.local.get('optionsGitLab')
+            const options = await chrome.storage.local.get<Record<string, any>>('optionsGitLab')
 
             this.host = options.optionsGitLab.host
             this.categories = options.optionsGitLab.categories
@@ -141,7 +141,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             this.currentProject = project.uuid
             this.currentNumber = parseInt(matches.groups.number)
 
-            await new Promise(resolve => {
+            await new Promise<void>(resolve => {
                 chrome.scripting.executeScript(
                     {
                         target: {tabId: tab.id},
@@ -149,7 +149,7 @@ export const useGitLabStorage = defineStore('gitLab', {
                             const ref = document.querySelector('.js-source-branch-copy')
 
                             if (null !== ref) {
-                                return ref.dataset.clipboardText
+                                return (ref as HTMLElement).dataset.clipboardText
                             }
 
                             return null

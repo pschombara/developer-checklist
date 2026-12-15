@@ -10,7 +10,7 @@ export default class Migration {
     }
 
     migrate = async (): Promise<void> => {
-        chrome.storage.local.get(null, async data => {
+        chrome.storage.local.get(null, async (data: Record<string, any>) => {
             if (0 === Object.keys(data).length) {
                 return
             }

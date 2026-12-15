@@ -69,7 +69,7 @@ issueStorage.load()
                         type="number"
                         min="1"
                         variant="underlined"
-                        autofocus="autofocus"
+                        autofocus
                         @keyup.enter="open"
                     ></v-text-field>
                 </v-col>
@@ -83,7 +83,7 @@ issueStorage.load()
             <v-row  class="mt-3">
                 <template v-for="issue in issues" :key="issue.id">
                     <v-col cols="4">
-                        <v-btn :color="buttonColor(issue)" block="block" @click="openIssue(issue.key)">
+                        <v-btn :color="buttonColor(issue)" block @click="openIssue(issue.key)">
                             {{issue.key}}
                         </v-btn>
                     </v-col>

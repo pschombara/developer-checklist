@@ -3,7 +3,7 @@ import Migration from '@/utils/migration'
 
 const migration = new Migration()
 
-enum ModuleEnum {chat, cheatSheet, gitLab, jenkins}
+enum ModuleEnum {chat = 'chat', cheatSheet = 'cheatSheet', gitLab = 'gitLab', jenkins = 'jenkins'}
 
 type Modules = {
     [key in ModuleEnum]: boolean
@@ -42,7 +42,7 @@ export const useMainStorage = defineStore('mainStorage', {
     },
     actions: {
         async load() {
-            chrome.storage.onChanged.addListener((changes, area) => {
+            chrome.storage.onChanged.addListener((changes: Record<string, {newValue?: any, oldValue?: any}>, area) => {
                 if ('local' !== area) {
                     return
                 }
@@ -58,7 +58,7 @@ export const useMainStorage = defineStore('mainStorage', {
 
             await migration.migrate()
 
-            let result = await chrome.storage.local.get('optionsMain')
+            let result = await chrome.storage.local.get<Record<string, any>>('optionsMain')
 
             if (undefined === result.optionsMain) {
                 result = await this.restore()
@@ -70,7 +70,7 @@ export const useMainStorage = defineStore('mainStorage', {
             this.defaultPopupItemsPerPage = result.optionsMain.defaultPopupItemsPerPage
             window.dispatchEvent(new CustomEvent('themeChanged', {detail: {schema: this.themeSchema, color: this.themeColor}}))
 
-            const openTab = await chrome.storage.local.get('optionsTab')
+            const openTab = await chrome.storage.local.get<Record<string, any>>('optionsTab')
             this.openTab = openTab.optionsTab ?? 'main'
             await chrome.storage.local.set({optionsTab: 'main'})
         },
@@ -122,7 +122,7 @@ export const useMainStorage = defineStore('mainStorage', {
 
             for (const module of exportModules) {
                 const name = `options${module[0].toUpperCase()}${module.slice(1)}`
-                const config = await chrome.storage.local.get(name)
+                const config = await chrome.storage.local.get<Record<string, any>>(name)
 
                 exportConfig[name] = config[name]
             }

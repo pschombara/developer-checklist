@@ -20,7 +20,7 @@ export default class Theme {
                 return
             }
 
-            vuetify.theme.global.name = this.color + (e.matches ? 'Dark' : 'Light')
+            vuetify.theme.change(this.color + (e.matches ? 'Dark' : 'Light'))
         })
 
         this.registered = true

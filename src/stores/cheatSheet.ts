@@ -10,7 +10,7 @@ export const useCheatSheetStorage = defineStore('cheatSheet', {
     },
     actions: {
         async load() {
-            const options = await chrome.storage.local.get('optionsCheatSheet')
+            const options = await chrome.storage.local.get<Record<string, any>>('optionsCheatSheet')
 
             options.optionsCheatSheet.forEach(item => {
                 this.items.push({label: item.label, command: item.command})

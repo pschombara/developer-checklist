@@ -1,6 +1,6 @@
 export class Matrix {
     static format(msg: string, issues: string[], jiraUrl: string, name: string) {
-        const data = {
+        const data: Record<string, any> = {
             text: '',
         }
 

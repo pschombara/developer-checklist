@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
 import {useChatStorage} from '@/stores/chat'
 import {ref} from 'vue'
 import ChatMessages from './Chat/ChatMessages.vue'
@@ -12,17 +13,17 @@ let init = false
 
 const clients = [
     {
-        name: 'google',
+        name: ClientProviderEnum.google,
         icon: 'fas fa-comment',
         urlStart: 'https://chat.googleapis.com/v1',
     },
     {
-        name: 'discord',
+        name: ClientProviderEnum.discord,
         icon: 'fab fa-discord',
         urlStart: 'https://discord.com/api/webhooks/',
     },
     {
-        name: 'matrix',
+        name: ClientProviderEnum.matrix,
         prefix: '[m]',
         urlStart: ''
     }

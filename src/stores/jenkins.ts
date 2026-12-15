@@ -33,7 +33,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
 
             this.loaded = false
 
-            const options = await chrome.storage.local.get('optionsJenkins')
+            const options = await chrome.storage.local.get<Record<string, any>>('optionsJenkins')
 
             this.host = options.optionsJenkins.host
             this.categories = options.optionsJenkins.categories
@@ -147,14 +147,14 @@ export const useJenkinsStorage = defineStore('jenkins', {
                 return
             }
 
-            await new Promise(resolve => {
+            await new Promise<void>(resolve => {
                 chrome.scripting.executeScript(
                     {
                         target: {tabId: tab.id},
                         func: () => {
                             const lastBuild = document.querySelector('.job')
 
-                            return parseInt(lastBuild.dataset.runid)
+                            return parseInt((lastBuild as HTMLElement).dataset.runid)
                         },
                     },
                     async injectionResult => {

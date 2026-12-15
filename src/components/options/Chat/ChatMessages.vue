@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 
+import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
 import {computed, ref} from 'vue'
 import {useChatStorage} from '@/stores/chat'
 
 const props = defineProps<{
-    client: string
+    client: ClientProviderEnum
 }>()
 
 const i18n = chrome.i18n
@@ -58,7 +59,7 @@ const messagesHeader = computed(() => {
     return [
         {title: 'Name', key: 'name', sortable: false, width: '15%'},
         {title: 'Content', key: 'content', sortable: false, width: '75%'},
-        {title: '', key: 'actions', align: 'end', sortable: false, width: '10%'},
+        {title: '', key: 'actions', align: 'end' as const, sortable: false, width: '10%'},
     ]
 })
 

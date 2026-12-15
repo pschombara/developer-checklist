@@ -79,7 +79,7 @@ load()
     <v-app>
         <v-container fluid>
             <div v-if="loading" class="text-center">
-                <v-progress-circular size="256" width="10" color="primary" indeterminate=""></v-progress-circular>
+                <v-progress-circular size="256" width="10" color="primary" indeterminate></v-progress-circular>
             </div>
             <div class="d-grid ga-4" v-else>
                 <div class="d-flex ga-2 align-center">

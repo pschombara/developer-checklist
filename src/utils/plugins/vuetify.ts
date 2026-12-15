@@ -21,13 +21,14 @@ const vuetify = createVuetify({
         themes: themes,
     },
     locale: {
-        current: chrome.i18n.getUILanguage(),
+        locale: chrome.i18n.getUILanguage().split('-')[0],
         fallback: 'en',
         messages: { en, de },
     },
 })
 
-window.addEventListener('themeChanged', e => {
+window.addEventListener('themeChanged', event => {
+    const e = event as CustomEvent
     let schema = 'Light'
 
     if (('system' === e.detail.schema && window.matchMedia('(prefers-color-scheme: dark)').matches)

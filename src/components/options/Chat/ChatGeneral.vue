@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 
+import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
 import {computed} from 'vue'
 import {useChatStorage} from '@/stores/chat'
 
 const props = defineProps<{
-    client: string
+    client: ClientProviderEnum
 }>()
 
 const text = {

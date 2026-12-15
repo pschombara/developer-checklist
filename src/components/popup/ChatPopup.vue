@@ -140,16 +140,16 @@ load()
                         <v-combobox
                             v-model="attachedIssues"
                             :items="issues"
-                            multiple="multiple"
+                            multiple
                             small-chips
                             hide-selected
                             label="Issue to attach (optional)"
                             variant="underlined"
                         >
-                            <template #selection="{item, parent}">
+                            <template #chip="{item, props}">
                                 <v-chip
-                                    closable="closable"
-                                    @click:close="parent.selectItem(item)"
+                                    v-bind="props"
+                                    closable
                                 >
                                     {{item}}
                                 </v-chip>

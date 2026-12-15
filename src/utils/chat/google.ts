@@ -1,6 +1,6 @@
 export class Google {
     static format(msg: string, issues: string[], jiraUrl: string, name: string) {
-        const formattedMessage = {
+        const formattedMessage: Record<string, any> = {
             text: msg,
         }
 

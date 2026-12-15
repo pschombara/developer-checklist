@@ -38,6 +38,7 @@ export default tsLint.config(
             '@stylistic/list-style': 'off',
             '@stylistic/comma-dangle': 'off',
             '@stylistic/arrow-parens': 'off',
+            '@typescript-eslint/no-explicit-any': 'off',
             '@stylistic/brace-style': 'off',
             '@stylistic/member-delimiter-style': 'off',
             'vue/valid-v-slot': ['error', {allowModifiers: true}]

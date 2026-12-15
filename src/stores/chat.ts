@@ -89,11 +89,11 @@ export const useChatStorage = defineStore('chat', {
     },
     actions: {
         async load() {
-            const options = await chrome.storage.local.get('optionsChat')
+            const options = await chrome.storage.local.get<Record<string, any>>('optionsChat')
 
             this.init(options.optionsChat)
         },
-        init(options) {
+        init(options: Record<string, any>) {
             for (const [client, data] of Object.entries(options)) {
                 this.clients[client] = {
                     enabled: data.enabled,

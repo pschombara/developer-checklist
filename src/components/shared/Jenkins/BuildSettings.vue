@@ -6,7 +6,7 @@ import {computed, ref} from 'vue'
 const jenkinsStore = useJenkinsStorage()
 
 const props = defineProps<{
-    build: object,
+    build: Record<string, any>,
     create: boolean,
 }>()
 
@@ -22,6 +22,7 @@ const text = {
     add: i18n.getMessage('Add'),
     save: i18n.getMessage('Save'),
     newBuild: i18n.getMessage('NewBuild'),
+    category: i18n.getMessage('Category'),
 }
 
 const categories = computed(() => {

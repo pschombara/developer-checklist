@@ -39,7 +39,7 @@ export const useIssueStorage = defineStore('issues', {
 
             this.loaded = false
 
-            const storageData = await chrome.storage.local.get(null)
+            const storageData = await chrome.storage.local.get<Record<string, any>>(null)
             const regex = await this.getRegex
 
             const gitLabStorage = useGitLabStorage()
@@ -180,7 +180,7 @@ export const useIssueStorage = defineStore('issues', {
                 {
                     target: {tabId: tab.id},
                     func: () => {
-                        return document.querySelector('h1[data-testid="issue.views.issue-base.foundation.summary.heading"]').innerText
+                        return document.querySelector<HTMLElement>('h1[data-testid="issue.views.issue-base.foundation.summary.heading"]').innerText
                     },
                 },
                 async injectionResult => {

@@ -6,7 +6,6 @@ import {createPinia} from 'pinia'
 const pinia = createPinia()
 const app = createApp(App)
 
-app.config.productionTip = false
 app.use(vuetify)
 app.use(pinia)
 

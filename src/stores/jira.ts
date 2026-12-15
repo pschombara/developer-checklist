@@ -46,7 +46,7 @@ export const useJiraStorage = defineStore('jira', {
 
             this.loaded = false
 
-            const options = await chrome.storage.local.get('optionsJira')
+            const options = await chrome.storage.local.get<Record<string, any>>('optionsJira')
 
             this.host = options.optionsJira.url
             this.cleanup = options.optionsJira.cleanup
@@ -315,7 +315,7 @@ export const useJiraStorage = defineStore('jira', {
 
                     if (null === commentArea) {
                         document.dispatchEvent(new KeyboardEvent('keydown', {key: 'm'}))
-                        await new Promise(resolve => setTimeout(() => resolve(), 50))
+                        await new Promise(resolve => setTimeout(() => resolve(undefined), 50))
                         commentArea = document.querySelector('.ak-editor-content-area > div[role=textbox]')
                     }
 
@@ -329,7 +329,7 @@ export const useJiraStorage = defineStore('jira', {
                         return true
                     }
 
-                    document.querySelector('button[data-testid="comment-save-button"]')?.click()
+                    document.querySelector<HTMLButtonElement>('button[data-testid="comment-save-button"]')?.click()
 
                     return true
                 },

@@ -93,17 +93,17 @@ const dialogDeleteProject = ref(false)
 const searchCategory = ref('')
 const searchProject = ref('')
 const dialogProject = ref({...defaultDialogProject})
-const deleteCategory = ref({})
-const deleteProject = ref({})
+const deleteCategory = ref<Record<string, any>>({})
+const deleteProject = ref<Record<string, any>>({})
 
 const categoriesHeader = [
     {title: text.category, key: 'name'},
-    {title: '', key: 'actions', sortable: false, align: 'end'},
+    {title: '', key: 'actions', sortable: false, align: 'end' as const},
 ]
 
 const projectsHeader = [
     {title: text.project, key: 'project', groupable: false},
-    {title: '', key: 'actions', sortable: false, align: 'end', groupable: false},
+    {title: '', key: 'actions', sortable: false, align: 'end' as const, groupable: false},
 ]
 
 const removeCategory = item => {
@@ -321,7 +321,7 @@ v-model="host" :label="text.host" :rules="hostRules" clearable
                                 :headers="categoriesHeader"
                                 :items="categories"
                                 :search="searchCategory"
-                                :sort-by="['name']"
+                                :sort-by="[{key: 'name', order: 'asc'}]"
                             >
                                 <template #top>
                                     <v-toolbar flat>

@@ -22,7 +22,7 @@ const buildHeaders = [
     {title: text.name, key: 'name', groupable: false},
     {title: text.label, key: 'label', groupable: false},
     {title: text.job, key: 'job', groupable: false},
-    {title: '', key: 'actions', sortable: false, align: 'end', groupable: false},
+    {title: '', key: 'actions', sortable: false, align: 'end' as const, groupable: false},
 ]
 
 const searchBuild = ref('')
@@ -42,7 +42,7 @@ const dialogBuild = ref({
     item: {...defaultBuild},
 })
 
-const deleteBuild = ref({})
+const deleteBuild = ref<Record<string, any>>({})
 
 const builds = computed(() => {
     return jenkinsStore.getBuilds
@@ -93,7 +93,7 @@ const closeDialogDeleteBuild = () => {
                 :headers="buildHeaders"
                 :items="builds"
                 :search="searchBuild"
-                :sort-by="['name']"
+                :sort-by="[{key: 'name', order: 'asc'}]"
                 multi-sort
                 show-group-by
                 :group-by="[{key: 'type'}]"

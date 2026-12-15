@@ -62,7 +62,7 @@ const items = computed(() => {
 const headers = [
     {title: text.label, key: 'label'},
     {title: text.commandOrContent, key: 'command'},
-    {title: '', key: 'actions', align: 'end'},
+    {title: '', key: 'actions', align: 'end' as const},
 ]
 
 const openCommand = command => {

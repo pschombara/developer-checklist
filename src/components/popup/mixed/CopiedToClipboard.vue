@@ -26,11 +26,10 @@ defineExpose({
         <v-icon left color="success">fas fa-check</v-icon>
         {{text.copiedToClipboard}}
 
-        <template #action="{ attrs }">
+        <template #actions>
             <v-btn
                 color="blue"
                 variant="text"
-                v-bind="attrs"
                 @click="visible = false"
             >
                 {{text.close}}

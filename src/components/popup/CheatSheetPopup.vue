@@ -18,12 +18,13 @@ const text = {
     copiedToClipboard: i18n.getMessage('copiedToClipboard'),
     label: i18n.getMessage('Label'),
     commandOrContent: i18n.getMessage('commandOrContent'),
+    search: i18n.getMessage('Search'),
 }
 
 const headers = [
     {title: text.label, key: 'label'},
     {title: text.commandOrContent, key: 'command'},
-    {title: '', key: 'actions', align: 'end'},
+    {title: '', key: 'actions', align: 'end' as const},
 ]
 
 const cheats = computed(() => cheatSheetStorage.getItems)

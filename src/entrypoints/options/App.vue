@@ -198,7 +198,7 @@ load()
         <v-main>
             <v-container fluid>
                 <v-overlay v-model="loading" opacity=".75" class="align-center justify-center">
-                    <v-progress-circular size="256" width="10" color="primary" indeterminate=""></v-progress-circular>
+                    <v-progress-circular size="256" width="10" color="primary" indeterminate></v-progress-circular>
                 </v-overlay>
                 <v-alert v-model="dialog.error.type" type="error" dismissible>
                     {{text.importWrongType}}

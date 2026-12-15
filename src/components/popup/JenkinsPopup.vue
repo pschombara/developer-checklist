@@ -35,7 +35,7 @@ const text = {
 const issueHeader = [
     { title: 'Job', key: 'job'},
     { title: 'Build', key: 'build'},
-    { title: '', key: 'action', sortable: false, align: 'end'},
+    { title: '', key: 'action', sortable: false, align: 'end' as const},
 ]
 
 const jenkinsStorage = useJenkinsStorage()
@@ -72,7 +72,7 @@ const readyToCopy = computed(() => {
     return '' !== host && '' !== job.value && '' !== (build.value ?? '')
 })
 
-const issueData = computed(() => {
+const issueData = computed<any>(() => {
     return issueStorage.getIssue(issue.value)
 })
 
@@ -94,7 +94,7 @@ const load = async () => {
         return
     }
 
-    onHost.value = await jenkinsStorage.onHost()
+    onHost.value = !!(await jenkinsStorage.onHost())
     await jenkinsStorage.checkUrl()
 
     build.value = jenkinsStorage.getCurrentBuild
@@ -247,7 +247,7 @@ load()
                 <v-col cols="12">
                     <v-data-table
                         v-if="issueData"
-                        :items="issueData.ciBuilds"
+                        :items="(issueData.ciBuilds as Record<string, any>[])"
                         :headers="issueHeader"
                         :items-per-page="itemsPerPage"
                     >

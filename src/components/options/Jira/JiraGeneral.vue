@@ -27,7 +27,7 @@ const text = {
 const boardHeaders = [
     { title: text.boardKey, key: 'key'},
     { title: text.default, key: 'default', sortable: false},
-    { title: '', key: 'actions', sortable: false, align: 'end'},
+    { title: '', key: 'actions', sortable: false, align: 'end' as const},
 ]
 
 const urlRules = [
@@ -47,7 +47,7 @@ const defaultBoard = {
 
 const searchBoards = ref('')
 const dialogDeleteBoard = ref(false)
-const deleteBoard = ref({})
+const deleteBoard = ref<Record<string, any>>({})
 const dialogBoard = ref({
     open: false,
     title: '',
