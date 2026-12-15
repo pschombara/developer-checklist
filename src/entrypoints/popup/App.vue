@@ -61,9 +61,12 @@ const load = async () => {
     await checkTabIsLoaded(await popupStorage.fetchCurrentTab())
 }
 
-const checkTabIsLoaded = async tab => {
-    if ('complete' !== tab.status) {
-        setTimeout(async () => checkTabIsLoaded(await popupStorage.fetchCurrentTab()), 500)
+// Pages that never report "complete" (e.g. long polling) must not block the popup forever.
+const maxTabChecks = 10
+
+const checkTabIsLoaded = async (tab, attempt = 0) => {
+    if (tab && 'complete' !== tab.status && attempt < maxTabChecks) {
+        setTimeout(async () => checkTabIsLoaded(await popupStorage.fetchCurrentTab(), attempt + 1), 500)
         return
     }
 

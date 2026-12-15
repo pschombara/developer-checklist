@@ -61,6 +61,8 @@ export default defineConfig({
     build: {
         outDir: fileURLToPath(new URL('./dist', import.meta.url)),
         emptyOutDir: true,
+        // The extension CSP (default-src 'self') blocks data: URIs, so fonts must not be inlined.
+        assetsInlineLimit: 0,
         rollupOptions: {
             input: {
                 popup: fileURLToPath(new URL('./src/entrypoints/popup.html', import.meta.url)),

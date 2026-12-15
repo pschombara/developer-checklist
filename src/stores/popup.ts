@@ -33,6 +33,11 @@ export const usePopupStorage = defineStore('popup', {
             await jiraStorage.load()
 
             const data = await this.fetchCurrentTab()
+
+            if (undefined === data) {
+                return
+            }
+
             this.currentUrl = data.url
             const issueStorage = useIssueStorage()
 
