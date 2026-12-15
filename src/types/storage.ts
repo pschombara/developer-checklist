@@ -92,3 +92,26 @@ export type Issue = {
     updateDate: number,
     work: boolean
 }
+
+// the form models of the settings dialogs, the fields stay empty until the user fills them in
+export type ProjectDraft = {
+    domain: string | null,
+    project: string | null,
+    uuid: string | null,
+    ciBuild: string | null
+}
+
+export type BuildDraft = {
+    uuid: string | null,
+    type: string | null,
+    job: string | null,
+    label: string,
+    name: string
+}
+
+export type ProjectDialog = {
+    title: string,
+    item: ProjectDraft,
+    current: GitLabProject | null,
+    saveButton: string
+}

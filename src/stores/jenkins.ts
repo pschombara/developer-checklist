@@ -122,9 +122,9 @@ export const useJenkinsStorage = defineStore('jenkins', {
         async checkUrl() {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
-            const url = tab.url ?? ''
+            const url = tab?.url ?? ''
 
-            if (undefined === tab.id || '' === this.host || false === url.startsWith(this.host)) {
+            if (undefined === tab?.id || '' === this.host || false === url.startsWith(this.host)) {
                 return
             }
 
@@ -144,12 +144,12 @@ export const useJenkinsStorage = defineStore('jenkins', {
             this.currentJob = job.job
 
             if ('' !== matches.groups.build) {
-                this.currentBuild = parseInt(matches.groups.build)
+                this.currentBuild = parseInt(matches.groups.build ?? '')
 
                 return
             }
 
-            const tabId = tab.id
+            const tabId = tab?.id
 
             await new Promise<void>(resolve => {
                 chrome.scripting.executeScript(
@@ -163,8 +163,8 @@ export const useJenkinsStorage = defineStore('jenkins', {
                     },
                     injectionResult => {
                         // resolve in any case, otherwise the popup waits forever when the page has no build
-                        if (injectionResult?.length > 0 && Number.isFinite(injectionResult[0].result)) {
-                            this.currentBuild = injectionResult[0].result as number
+                        if (injectionResult?.length > 0 && Number.isFinite(injectionResult[0]?.result)) {
+                            this.currentBuild = injectionResult[0]?.result as number
                         }
 
                         resolve()
@@ -176,7 +176,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
-            const url = tab.url ?? ''
+            const url = tab?.url ?? ''
 
             return url.startsWith(this.host) && url.match(checkRegex)
         },
@@ -184,7 +184,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
-            const urlWithoutHost = (tab.url ?? '').replace(this.host, '')
+            const urlWithoutHost = (tab?.url ?? '').replace(this.host, '')
             const matches = urlWithoutHost.match(checkRegex)
 
             if (null === matches || undefined === matches.groups) {
@@ -195,7 +195,7 @@ export const useJenkinsStorage = defineStore('jenkins', {
 
             return {
                 category: this.categories.includes(category) ? category : '',
-                job: decodeURI(matches.groups.job),
+                job: decodeURI(matches.groups.job ?? ''),
             }
         },
     },

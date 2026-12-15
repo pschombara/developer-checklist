@@ -23,7 +23,7 @@ const exportLink = ref()
 const templates = computed(() => jiraStorage.getTemplates)
 
 if (templates.value.length > 0) {
-    template.value = templates.value[0]
+    template.value = templates.value[0] ?? null
 }
 
 const addComment = () => template.value && jiraStorage.addComment(template.value.id, false)

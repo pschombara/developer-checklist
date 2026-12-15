@@ -200,7 +200,7 @@ export const useIssueStorage = defineStore('issues', {
                     },
                 },
                 async injectionResult => {
-                    issue.title = injectionResult[0].result as string
+                    issue.title = injectionResult[0]?.result as string
                     await this.initChecklist(issue)
                     await this.updateInStorage(issue)
 

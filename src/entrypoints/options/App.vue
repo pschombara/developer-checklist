@@ -156,7 +156,7 @@ const fileSelected = async (files: File | File[]) => {
             }
 
             let moduleName = module.replace('options', '')
-            moduleName = moduleName[0].toLowerCase() + moduleName.slice(1)
+            moduleName = moduleName.charAt(0).toLowerCase() + moduleName.slice(1)
             importModules.value.push(moduleName)
             importAvailableModules.value.push(moduleName)
         }

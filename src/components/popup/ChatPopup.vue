@@ -55,8 +55,8 @@ const load = async () => {
         return
     }
 
-    message.value = messages.value[0].id ?? null
-    room.value = rooms.value[0].id ?? null
+    message.value = messages.value[0]?.id ?? null
+    room.value = rooms.value[0]?.id ?? null
 }
 
 const showSendButton = computed(() => {

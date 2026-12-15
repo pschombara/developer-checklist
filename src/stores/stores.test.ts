@@ -5,7 +5,7 @@ import {useGitLabStorage} from './gitlab'
 import {useIssueStorage} from './issues'
 import {useJenkinsStorage} from './jenkins'
 import {useJiraStorage} from './jira'
-import type {ChecklistCategory, Issue, JiraChecklist} from '@/types/storage'
+import type {ChecklistCategory, Issue, JiraChecklist, JiraTemplate} from '@/types/storage'
 
 beforeEach(() => {
     setActivePinia(createPinia())
@@ -60,7 +60,7 @@ describe('gitlab store', () => {
     it('updates a project and ignores unknown ones', () => {
         const store = useGitLabStorage()
         store.addProject('ci', 'group', 'app')
-        const uuid = store.getProjects[0].uuid
+        const uuid = store.getProjects[0]!.uuid
 
         store.updateProject(uuid, 'ci2', 'group2', 'app2')
         store.updateProject('unknown', 'x', 'y', 'z')
@@ -72,7 +72,7 @@ describe('gitlab store', () => {
         const store = useGitLabStorage()
         store.setHost('https://gitlab.example.com/')
         store.addProject('ci', 'group', 'app')
-        const uuid = store.getProjects[0].uuid
+        const uuid = store.getProjects[0]!.uuid
 
         expect(store.buildUrl(uuid, 7, 'feature', false)).toBe('https://gitlab.example.com/group/app/merge_requests/7')
         expect(store.buildUrl(uuid, 7, 'feature', true))
@@ -211,7 +211,7 @@ describe('jira store', () => {
         store.addCategory('second', {title: 'Review', items: []})
 
         expect(store.getChecklist('second')?.checklist).toHaveLength(1)
-        expect(store.getChecklist('second')?.checklist[0].title).toBe('Review')
+        expect(store.getChecklist('second')?.checklist[0]!.title).toBe('Review')
         expect(store.getChecklist('first')?.uuid).toBe('first')
         expect(store.getChecklist('first')?.checklist).toHaveLength(1)
     })
@@ -245,7 +245,7 @@ describe('jira store', () => {
         const store = useJiraStorage()
         store.addTemplate('a', '', '')
         store.addTemplate('b', '', '')
-        const [a, b] = store.getTemplates
+        const [a, b] = store.getTemplates as [JiraTemplate, JiraTemplate]
 
         store.templateSortBefore(b.id, a.id)
         expect(() => store.templateSortBefore('missing', a.id)).not.toThrow()
