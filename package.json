@@ -8,7 +8,9 @@
         "build": "vite build",
         "zip": "yarn build && cd dist && zip -r ../developer-checklist.zip .",
         "compile": "vue-tsc --noEmit",
-        "lint": "eslint ."
+        "lint": "eslint .",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "dependencies": {
         "lodash": "^4.18.1",
@@ -40,6 +42,7 @@
         "uuid": "^14.0.1",
         "vite": "^8.1.6",
         "vite-plugin-vuetify": "^2.1.3",
+        "vitest": "^5.1.2",
         "vue-eslint-parser": "^10.5.1",
         "vue-tsc": "^3.3.8"
     }
