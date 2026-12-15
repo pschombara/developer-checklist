@@ -4,6 +4,7 @@ import Helper from '@/utils/helper'
 import {Uuid} from '@/utils/uuid'
 import {ref, watch} from 'vue'
 import {useJiraStorage} from '@/stores/jira.ts'
+import type {ChecklistCategory, ChecklistItem} from '@/types/storage'
 
 const jiraStorage = useJiraStorage()
 
@@ -34,9 +35,9 @@ const defaultChecklist = {
     items: [],
 }
 
-const checklist = ref({...defaultChecklist})
+const checklist = ref<ChecklistCategory>({...defaultChecklist} as ChecklistCategory)
 
-const sortItem = ref(null)
+const sortItem = ref<ChecklistItem | null>(null)
 
 const defaultEntry = {
     id: null,
@@ -49,7 +50,7 @@ const entry = ref({...defaultEntry})
 
 const getCategory = () => {
     if (null === props.uid) {
-        checklist.value = {...defaultChecklist}
+        checklist.value = {...defaultChecklist} as ChecklistCategory
 
         return
     }
@@ -95,7 +96,7 @@ const saveCategory = () => {
 const addCategory = () => {
     jiraStorage.addCategory(props.uuid, checklist.value)
 
-    checklist.value = {...defaultChecklist}
+    checklist.value = {...defaultChecklist} as ChecklistCategory
     emits('close')
 }
 

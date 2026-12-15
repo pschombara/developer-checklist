@@ -1,5 +1,7 @@
 import _ from 'lodash'
 
+type Sortable = {sort?: number}
+
 export default class Helper {
     static isURL(str: string, startsWith: string | null = null) {
         if ('' === str) {
@@ -21,13 +23,17 @@ export default class Helper {
         return 'http:' === url.protocol || 'https:' === url.protocol
     }
 
-    static sortBefore(list, item, ref, key) {
-        const previousSort = item.sort
-        const refSort = ref.sort
+    static sortBefore<T extends Sortable>(list: T[], item: T | undefined, ref: T | undefined, key: keyof T) {
+        if (undefined === item || undefined === ref) {
+            return
+        }
+
+        const previousSort = item.sort as number
+        const refSort = ref.sort as number
 
         for (const listItem of list) {
-            if (listItem.sort >= refSort && listItem.sort < previousSort && listItem[key] !== item[key]) {
-                ++listItem.sort
+            if ((listItem.sort as number) >= refSort && (listItem.sort as number) < previousSort && listItem[key] !== item[key]) {
+                listItem.sort = (listItem.sort as number) + 1
             } else if (item[key] === listItem[key]) {
                 listItem.sort = refSort
             }
@@ -36,13 +42,17 @@ export default class Helper {
         this.resort(list)
     }
 
-    static sortAfter(list, item, ref, key) {
-        const previousSort = item.sort
-        const refSort = ref.sort
+    static sortAfter<T extends Sortable>(list: T[], item: T | undefined, ref: T | undefined, key: keyof T) {
+        if (undefined === item || undefined === ref) {
+            return
+        }
+
+        const previousSort = item.sort as number
+        const refSort = ref.sort as number
 
         for (const listItem of list) {
-            if (listItem.sort > previousSort && listItem.sort <= refSort && listItem[key] !== item[key]) {
-                --listItem.sort
+            if ((listItem.sort as number) > previousSort && (listItem.sort as number) <= refSort && listItem[key] !== item[key]) {
+                listItem.sort = (listItem.sort as number) - 1
             } else if (item[key] === listItem[key]) {
                 listItem.sort = refSort
             }
@@ -51,7 +61,7 @@ export default class Helper {
         this.resort(list)
     }
 
-    static resort(list) {
+    static resort<T extends Sortable>(list: T[]): T[] {
         let index = 0
 
         list = _.sortBy(list, ['sort'])
@@ -63,7 +73,7 @@ export default class Helper {
         return list
     }
 
-    static localeDate(timestamp) {
+    static localeDate(timestamp: number) {
         const date = new Date(timestamp * 1000)
 
         return date.toLocaleString(

@@ -81,7 +81,7 @@ issueStorage.load()
                 <v-col><h3>{{text.lastOpened}}</h3></v-col>
             </v-row>
             <v-row  class="mt-3">
-                <template v-for="issue in issues" :key="issue.id">
+                <template v-for="issue in issues" :key="issue.key">
                     <v-col cols="4">
                         <v-btn :color="buttonColor(issue)" block @click="openIssue(issue.key)">
                             {{issue.key}}

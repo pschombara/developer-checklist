@@ -2,22 +2,23 @@ import {defineStore} from 'pinia'
 import {toRaw} from 'vue'
 import {Uuid} from '../utils/uuid.ts'
 import {usePopupStorage} from './popup.ts'
+import type {GitLabProject} from '@/types/storage'
 
 export const useGitLabStorage = defineStore('gitLab', {
     state: () => ({
-        categories: [],
-        projects: [],
+        categories: [] as string[],
+        projects: [] as GitLabProject[],
         host: '',
         loaded: false,
         currentProject: '',
-        currentNumber: null,
-        currentSource: null,
+        currentNumber: null as number | null,
+        currentSource: null as string | null,
     }),
     getters: {
         getHost: state => state.host,
         getProjects: state => state.projects,
         getProject: state => {
-            return id => state.projects.find(project => project.uuid === id)
+            return (id: string) => state.projects.find(project => project.uuid === id)
         },
         getCategories: state => state.categories,
         isLoaded: state => state.loaded,
@@ -38,7 +39,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             this.host = options.optionsGitLab.host
             this.categories = options.optionsGitLab.categories
 
-            options.optionsGitLab.projects.forEach(project => {
+            options.optionsGitLab.projects.forEach((project: GitLabProject) => {
                 this.projects.push({
                     ciBuild: project.ciBuild,
                     domain: project.domain,
@@ -49,27 +50,27 @@ export const useGitLabStorage = defineStore('gitLab', {
 
             this.loaded = true
         },
-        setHost(host) {
+        setHost(host: string) {
             this.host = host
         },
-        addCategory(name) {
+        addCategory(name: string) {
             this.categories.push(name)
         },
-        removeCategory(name) {
-            const index = this.categories.findIndex(category => category.name === name)
+        removeCategory(name: string) {
+            const index = this.categories.findIndex(category => category === name)
 
             if (-1 !== index) {
                 this.categories.splice(index, 1)
             }
         },
-        renameCategory(prevName, name) {
-            const index = this.categories.findIndex(category => category.name === name)
+        renameCategory(prevName: string, name: string) {
+            const index = this.categories.findIndex(category => category === prevName)
 
             if (-1 !== index) {
                 this.categories[index] = name
             }
         },
-        addProject(ciBuild, domain, project) {
+        addProject(ciBuild: string, domain: string, project: string) {
             this.projects.push({
                 ciBuild: ciBuild,
                 domain: domain,
@@ -77,10 +78,10 @@ export const useGitLabStorage = defineStore('gitLab', {
                 uuid: Uuid.generate(),
             })
         },
-        updateProject(uuid, ciBuild, domain, project) {
-            const item = this.projects.find(project => project.uuid === uuid)
+        updateProject(uuid: string, ciBuild: string, domain: string, project: string) {
+            const item = this.projects.find(item => item.uuid === uuid)
 
-            if (undefined === project) {
+            if (undefined === item) {
                 return
             }
 
@@ -88,7 +89,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             item.domain = domain
             item.project = project
         },
-        removeProject(uuid) {
+        removeProject(uuid: string) {
             const index = this.projects.findIndex(project => project.uuid === uuid)
 
             if (-1 !== index) {
@@ -104,7 +105,7 @@ export const useGitLabStorage = defineStore('gitLab', {
                 },
             })
         },
-        buildUrl(id, number, source, withTag) {
+        buildUrl(id: string, number: number, source: string, withTag: boolean) {
             const project = this.projects.find(item => item.uuid === id)
 
             if (undefined === project) {
@@ -120,9 +121,9 @@ export const useGitLabStorage = defineStore('gitLab', {
         async checkUrl() {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
-            const url = tab.url
+            const url = tab.url ?? ''
 
-            if ('' === this.host || false === url.startsWith(this.host)) {
+            if (undefined === tab.id || '' === this.host || false === url.startsWith(this.host)) {
                 return
             }
 
@@ -134,17 +135,19 @@ export const useGitLabStorage = defineStore('gitLab', {
 
             const matches = url.match('/merge_requests/(?<number>\\d+)')
 
-            if (null === matches) {
+            if (null === matches || undefined === matches.groups) {
                 return
             }
 
             this.currentProject = project.uuid
             this.currentNumber = parseInt(matches.groups.number)
 
+            const tabId = tab.id
+
             await new Promise<void>(resolve => {
                 chrome.scripting.executeScript(
                     {
-                        target: {tabId: tab.id},
+                        target: {tabId},
                         func: () => {
                             const ref = document.querySelector('.js-source-branch-copy')
 
@@ -157,7 +160,7 @@ export const useGitLabStorage = defineStore('gitLab', {
                     },
                     injectionResult => {
                         if (injectionResult.length > 0) {
-                            this.currentSource = injectionResult[0].result
+                            this.currentSource = injectionResult[0].result ?? null
                         }
 
                         resolve()
@@ -169,16 +172,19 @@ export const useGitLabStorage = defineStore('gitLab', {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
-            return tab.url.startsWith(this.host) && tab.url.match(/-\/merge_requests\/\d+/)
+            const url = tab.url ?? ''
+
+            return url.startsWith(this.host) && url.match(/-\/merge_requests\/\d+/)
         },
         async autoDetect() {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
-            const urlWithoutHost = tab.url.replace(this.host, '')
+            const urlWithoutHost = (tab.url ?? '').replace(this.host, '')
             const matches = urlWithoutHost.match(/(?<category>[^/]+)\/(?<project>[\w\W]+)\/-/)
 
             if (null === matches
+                || undefined === matches.groups
                 || false === this.categories.includes(matches.groups.category)
             ) {
                 return null
