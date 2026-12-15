@@ -216,8 +216,7 @@ const saveCategory = async event => {
 
 const debounce = new Debounce()
 
-gitLabStorage.$subscribe(change => {
-
+gitLabStorage.$subscribe(() => {
     if (loaded.value) {
         debounce.debounce(gitLabStorage.save)
     }

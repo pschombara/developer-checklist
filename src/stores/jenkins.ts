@@ -3,7 +3,7 @@ import {toRaw} from 'vue'
 import {Uuid} from '../utils/uuid.ts'
 import {usePopupStorage} from './popup.ts'
 
-const checkRegex = /(view\/(?<category>.+)\/)?job\/(?<job>[^\/]+)/
+const checkRegex = /(view\/(?<category>.+)\/)?job\/(?<job>[^/]+)/
 
 export const useJenkinsStorage = defineStore('jenkins', {
     state: () => ({

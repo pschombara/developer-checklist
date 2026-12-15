@@ -12,7 +12,6 @@ const jiraStorage = useJiraStorage()
 const popupStorage = usePopupStorage()
 const issueStorage = useIssueStorage()
 
-const i18n = chrome.i18n
 const text = {
     openWithIssue: chrome.i18n.getMessage('openWithIssue'),
     startWork: chrome.i18n.getMessage('startWork'),

@@ -24,7 +24,7 @@ const text = {
 const issueHeader = [
     { title: 'Project', key: 'id'},
     { title: 'Number', key: 'number'},
-    { title: '', key: 'action', sortable: false, align:'end'},
+    { title: '', key: 'action', sortable: false, align: 'end'},
 ]
 
 const optionsValid = ref(false)

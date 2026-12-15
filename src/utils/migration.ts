@@ -1,21 +1,21 @@
 import semver from 'semver'
 
 export default class Migration {
-    private readonly _minimumVersion: string;
-    private readonly _version: string;
+    private readonly _minimumVersion: string
+    private readonly _version: string
 
-    constructor () {
+    constructor() {
         this._version = '0.13.0'
         this._minimumVersion = '0.10.0'
     }
 
-    migrate = async () : Promise<void> => {
+    migrate = async (): Promise<void> => {
         chrome.storage.local.get(null, async data => {
             if (0 === Object.keys(data).length) {
                 return
             }
 
-            let version = data.version || data.options.version
+            const version = data.version || data.options.version
 
             if (undefined === version || semver.lt(version, '0.9.1')) {
                 throw Error('Unsupported version')
@@ -42,7 +42,7 @@ export default class Migration {
         })
     }
 
-    get version (): string {
+    get version(): string {
         return this._version
     }
 

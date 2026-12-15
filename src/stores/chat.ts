@@ -6,9 +6,9 @@ import {useJiraStorage} from './jira.ts'
 import {Google} from '@/utils/chat/google.ts'
 import {Discord} from '@/utils/chat/discord.ts'
 import type { Client } from '@/types/chat/client.ts'
-import {ClientProviderEnum} from "@/types/chat/enum/ClientProviderEnum";
-import {ChatStatusEnum} from "@/types/chat/enum/ChatStatusEnum";
-import {Matrix} from "@/utils/chat/matrix";
+import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
+import {ChatStatusEnum} from '@/types/chat/enum/ChatStatusEnum'
+import {Matrix} from '@/utils/chat/matrix'
 
 type ClientList = {
     [key in ClientProviderEnum]: Client
@@ -77,7 +77,7 @@ export const useChatStorage = defineStore('chat', {
         getClients: state => {
             const enabledClients = []
 
-            for (let [client, data] of Object.entries(state.clients)) {
+            for (const [client, data] of Object.entries(state.clients)) {
                 if (data.enabled) {
                     enabledClients.push({client: client, main: data.main})
                 }
@@ -88,15 +88,13 @@ export const useChatStorage = defineStore('chat', {
         getStatus: state => state.status,
     },
     actions: {
-        async load (){
+        async load() {
             const options = await chrome.storage.local.get('optionsChat')
 
             this.init(options.optionsChat)
         },
         init(options) {
             for (const [client, data] of Object.entries(options)) {
-                let clientKey;
-
                 this.clients[client] = {
                     enabled: data.enabled,
                     name: data.name,
@@ -201,7 +199,7 @@ export const useChatStorage = defineStore('chat', {
 
             Helper.resort(this.clients[client].messages)
         },
-        createRoom (client: ClientProviderEnum, name: string, url: string){
+        createRoom(client: ClientProviderEnum, name: string, url: string) {
             if (undefined === this.clients[client]) {
                 return
             }
@@ -270,6 +268,7 @@ export const useChatStorage = defineStore('chat', {
             await jiraStorage.load()
 
             const url = jiraStorage.getUrl
+            // eslint-disable-next-line no-useless-assignment -- default for the case that no provider matches
             let msg = ''
 
             const msgItem = this.getMessages(client).find(item => item.id === messageId)
@@ -289,14 +288,14 @@ export const useChatStorage = defineStore('chat', {
 
             const permissionUrl = new URL(room.url)
 
-            let granted = await chrome.permissions.contains({origins: [permissionUrl.origin + '/*']});
+            let granted = await chrome.permissions.contains({origins: [permissionUrl.origin + '/*']})
 
             if (false === granted) {
                 granted = await chrome.permissions.request({origins: [permissionUrl.origin + '/*']})
             }
 
             if (false === granted) {
-                this.status = ChatStatusEnum.Error;
+                this.status = ChatStatusEnum.Error
 
                 window.setTimeout(
                     () => this.status = ChatStatusEnum.Ready,
@@ -318,14 +317,14 @@ export const useChatStorage = defineStore('chat', {
                     'Content-Type': 'application/json; charset=utf-8',
                 },
                 body: msg
-            });
+            })
 
             this.status = response.ok ? ChatStatusEnum.Success : ChatStatusEnum.Error
 
             window.setTimeout(
                 () => this.status = ChatStatusEnum.Ready,
                 1500
-            );
+            )
         },
     },
 })

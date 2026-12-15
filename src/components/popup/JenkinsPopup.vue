@@ -100,7 +100,7 @@ const load = async () => {
     build.value = jenkinsStorage.getCurrentBuild
     job.value = jenkinsStorage.getCurrentJob
 
-    if (issues.value.length > 0 ) {
+    if (issues.value.length > 0) {
         issue.value = issues.value[0].key
     }
 }

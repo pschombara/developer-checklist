@@ -5,7 +5,7 @@ import {computed, ref, watch} from 'vue'
 import {useIssueStorage} from '@/stores/issues'
 import {usePopupStorage} from '@/stores/popup'
 import {useMainStorage} from '@/stores/mainStorage'
-import {ChatStatusEnum} from "@/types/chat/enum/ChatStatusEnum";
+import {ChatStatusEnum} from '@/types/chat/enum/ChatStatusEnum'
 
 const chatStorage = useChatStorage()
 const issueStorage = useIssueStorage()

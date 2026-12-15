@@ -8,7 +8,6 @@ import IssueList from './Jira/IssueList.vue'
 import Debounce from '../../utils/debounce.ts'
 
 const jiraStorage = useJiraStorage()
-const i18n = chrome.i18n
 const loaded = computed(() => {
     return jiraStorage.isLoaded
 })

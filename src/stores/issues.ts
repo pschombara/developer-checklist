@@ -57,7 +57,7 @@ export const useIssueStorage = defineStore('issues', {
                     key: key,
                     checklist: issue.checklist,
                     ciBuilds: issue.ciBuilds.filter(build => undefined !== jenkinsStorage.getBuild(build.job)),
-                    mergeRequests: issue.mergeRequests.filter(mr =>  undefined !== gitLabStorage.getProject(mr.id)),
+                    mergeRequests: issue.mergeRequests.filter(mr => undefined !== gitLabStorage.getProject(mr.id)),
                     openTab: issue.openTab,
                     pinned: issue.pinned,
                     title: issue.title,
@@ -76,7 +76,7 @@ export const useIssueStorage = defineStore('issues', {
 
             this.loaded = true
         },
-        async reloadFromStorage(){
+        async reloadFromStorage() {
             this.issues = []
             await this.load(true)
         },
@@ -145,7 +145,7 @@ export const useIssueStorage = defineStore('issues', {
                 await this.removeIssue(issue.key)
             }
         },
-        async removeIssue(key){
+        async removeIssue(key) {
             const index = this.issues.findIndex(issue => issue.key === key)
 
             if (-1 === index) {

@@ -12,7 +12,6 @@ const checklists = computed(() => {
 })
 </script>
 
-
 <template>
     <v-card flat class="ml-5">
         <v-card-text>

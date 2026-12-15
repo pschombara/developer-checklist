@@ -37,7 +37,7 @@ const modules = computed(() => {
 })
 
 const openOptions = async tab => {
-    await chrome.storage.local.set({'optionsTab': tab})
+    await chrome.storage.local.set({optionsTab: tab})
     chrome.runtime.openOptionsPage()
 }
 

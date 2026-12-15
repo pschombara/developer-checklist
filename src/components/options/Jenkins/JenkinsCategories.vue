@@ -39,7 +39,7 @@ const dialogCategory = ref({
 
 const categoriesHeader = [
     { title: text.category, key: 'name' },
-    { title: '', key: 'actions', sortable: false, align:'end' },
+    { title: '', key: 'actions', sortable: false, align: 'end' },
 ]
 
 const categories = computed(() => {

@@ -1,8 +1,8 @@
 export class Matrix {
-    static format (msg: string, issues: string[], jiraUrl: string, name: string) {
+    static format(msg: string, issues: string[], jiraUrl: string, name: string) {
         const data = {
             text: '',
-        };
+        }
 
         if ('' !== name) {
             data.username = `${name} (Checklist)`
@@ -20,6 +20,6 @@ export class Matrix {
 
         data.text = msg
 
-        return JSON.stringify(data);
+        return JSON.stringify(data)
     }
 }

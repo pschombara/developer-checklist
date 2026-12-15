@@ -41,7 +41,7 @@ export const useMainStorage = defineStore('mainStorage', {
         getDefaultPopupItemsPerPage: (state) => state.defaultPopupItemsPerPage,
     },
     actions: {
-        async load () {
+        async load() {
             chrome.storage.onChanged.addListener((changes, area) => {
                 if ('local' !== area) {
                     return
@@ -74,7 +74,7 @@ export const useMainStorage = defineStore('mainStorage', {
             this.openTab = openTab.optionsTab ?? 'main'
             await chrome.storage.local.set({optionsTab: 'main'})
         },
-        switchModule (module: ModuleEnum, checked: boolean) {
+        switchModule(module: ModuleEnum, checked: boolean) {
             this.modules[module] = checked
             this.updateInStorage()
         },
@@ -87,7 +87,7 @@ export const useMainStorage = defineStore('mainStorage', {
             this.updateInStorage()
         },
         updateInStorage() {
-            chrome.storage.local.set({'optionsMain': {
+            chrome.storage.local.set({optionsMain: {
                 modules: this.modules,
                 theme: {
                     schema: this.themeSchema,
@@ -96,17 +96,17 @@ export const useMainStorage = defineStore('mainStorage', {
                 defaultPopupItemsPerPage: this.defaultPopupItemsPerPage,
             }})
         },
-        changeOpenTab (tab: string) {
+        changeOpenTab(tab: string) {
             this.openTab = tab
         },
-        async changeMainTab (tab: string) {
+        async changeMainTab(tab: string) {
             await chrome.storage.local.set({optionsTab: tab})
         },
         changeDefaultPopupItemsPerPage(items: number) {
             this.defaultPopupItemsPerPage = items
             this.updateInStorage()
         },
-        async restore(){
+        async restore() {
             const configRequest = await fetch(chrome.runtime.getURL('config.json'))
             const config = await configRequest.json()
 

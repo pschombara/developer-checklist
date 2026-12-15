@@ -176,7 +176,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             const tab = await popupStorage.fetchCurrentTab()
 
             const urlWithoutHost = tab.url.replace(this.host, '')
-            const matches = urlWithoutHost.match(/(?<category>[^\/]+)\/(?<project>[\w\W]+)\/-/)
+            const matches = urlWithoutHost.match(/(?<category>[^/]+)\/(?<project>[\w\W]+)\/-/)
 
             if (null === matches
                 || false === this.categories.includes(matches.groups.category)

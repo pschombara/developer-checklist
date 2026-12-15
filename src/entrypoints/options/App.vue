@@ -54,7 +54,7 @@ theme.registerThemeChanged(mainStorage.getThemeSchema, mainStorage.getThemeColor
 
 const modules = computed(() => mainStorage.getModules)
 
-const tab = computed( {
+const tab = computed({
     get() {
         return mainStorage.getOpenTab
     },
@@ -126,7 +126,6 @@ const fileSelected = async file => {
 
         return
     }
-
 
     const fileReader = new FileReader()
 
