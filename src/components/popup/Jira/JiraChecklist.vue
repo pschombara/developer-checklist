@@ -21,7 +21,7 @@ const isChecked = (uuid: string | number) => {
         return false
     }
 
-    return checked.value[property.uuid].includes(uuid)
+    return checked.value[property.uuid]?.includes(uuid) ?? false
 }
 
 const checkGroupCompleted = (uuid: string | number) => {

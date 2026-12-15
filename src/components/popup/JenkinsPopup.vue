@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {BuildDraft} from '@/types/storage'
 import _ from 'lodash'
 import CopiedToClipboard from './mixed/CopiedToClipboard.vue'
 import {computed, ref} from 'vue'
@@ -16,16 +17,16 @@ const copyBuildUrl = ref()
 const build = ref<number | null>(null)
 const job = ref<string>('')
 const autodetect = ref(false)
-const autoJob = ref<Record<string, any>>({})
-const onHost = ref(false)
-
-const defaultBuild = {
-    uuid: null as string | null,
-    type: null as string | null,
-    job: null as string | null,
+const defaultBuild: BuildDraft = {
+    uuid: null,
+    type: null,
+    job: null,
     label: '',
     name: '',
 }
+
+const autoJob = ref<BuildDraft>({...defaultBuild})
+const onHost = ref(false)
 
 const text = {
     helpAddIssue: i18n.getMessage('helpAddIssue'),
@@ -72,9 +73,7 @@ const readyToCopy = computed(() => {
     return '' !== host && '' !== job.value && '' !== (build.value ?? '')
 })
 
-const issueData = computed<any>(() => {
-    return issueStorage.getIssue(issue.value)
-})
+const issueData = computed(() => issueStorage.getIssue(issue.value))
 
 const buildUrl = computed(() => {
     if (false === readyToCopy.value) {
@@ -101,7 +100,7 @@ const load = async () => {
     job.value = jenkinsStorage.getCurrentJob
 
     if (issues.value.length > 0) {
-        issue.value = issues.value[0].key
+        issue.value = issues.value[0]?.key ?? null
     }
 }
 
@@ -266,7 +265,7 @@ load()
                 <v-col cols="12">
                     <v-data-table
                         v-if="issueData"
-                        :items="(issueData.ciBuilds as Record<string, any>[])"
+                        :items="issueData?.ciBuilds ?? []"
                         :headers="issueHeader"
                         :items-per-page="itemsPerPage"
                     >

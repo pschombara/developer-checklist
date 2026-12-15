@@ -1,12 +1,13 @@
 <script lang="ts" setup>
 
+import type {ProjectDialog} from '@/types/storage'
 import type {SubmitEventPromise} from 'vuetify'
 import {computed, ref} from 'vue'
 import {useJenkinsStorage} from '@/stores/jenkins'
 import {useGitLabStorage} from '@/stores/gitlab'
 
 const props = defineProps<{
-    project: Record<string, any>
+    project: ProjectDialog
 }>()
 const emits = defineEmits(['close'])
 
@@ -50,16 +51,16 @@ const saveProject = async (event: SubmitEventPromise) => {
 
     if (null === projectData.value.current) {
         gitLabStorage.addProject(
-            projectData.value.item.ciBuild,
-            projectData.value.item.domain,
-            projectData.value.item.project,
+            projectData.value.item.ciBuild as string,
+            projectData.value.item.domain as string,
+            projectData.value.item.project as string,
         )
     } else {
         gitLabStorage.updateProject(
-            projectData.value.item.uuid,
-            projectData.value.item.ciBuild,
-            projectData.value.item.domain,
-            projectData.value.item.project,
+            projectData.value.item.uuid as string,
+            projectData.value.item.ciBuild as string,
+            projectData.value.item.domain as string,
+            projectData.value.item.project as string,
         )
     }
 

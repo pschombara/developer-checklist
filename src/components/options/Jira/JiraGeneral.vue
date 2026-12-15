@@ -49,7 +49,7 @@ const defaultBoard = {
 
 const searchBoards = ref('')
 const dialogDeleteBoard = ref(false)
-const deleteBoard = ref<Record<string, any>>({})
+const deleteBoard = ref<JiraBoard>({key: '', default: false})
 const dialogBoard = ref({
     open: false,
     title: '',
@@ -142,7 +142,7 @@ const saveBoard = async (event: SubmitEventPromise) => {
 }
 
 const closeDialogDeleteBoard = () => {
-    deleteBoard.value = {}
+    deleteBoard.value = {key: '', default: false}
     dialogDeleteBoard.value = false
 }
 

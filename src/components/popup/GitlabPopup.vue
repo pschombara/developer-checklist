@@ -67,7 +67,7 @@ const mergeUrl = computed(() => {
     return gitlabStorage.buildUrl(project.value, number.value as number, source ?? '', true)
 })
 
-const issueData = computed<any>(() => issue.value ? issueStorage.getIssue(issue.value) : undefined)
+const issueData = computed(() => issue.value ? issueStorage.getIssue(issue.value) : undefined)
 
 const issues = computed(() => {
     const data = _.cloneDeep(issueStorage.getIssues)
@@ -106,7 +106,7 @@ const load = async () => {
     number.value = gitlabStorage.currentNumber
 
     if (issues.value.length > 0) {
-        issue.value = issues.value[0].key
+        issue.value = issues.value[0]?.key ?? null
     }
 }
 
@@ -272,7 +272,7 @@ load()
                 <v-col cols="12">
                     <v-data-table
                         v-if="issueData"
-                        :items="(issueData.mergeRequests as Record<string, any>[])"
+                        :items="issueData?.mergeRequests ?? []"
                         :headers="issueHeader"
                         :items-per-page="itemsPerPage"
                     >

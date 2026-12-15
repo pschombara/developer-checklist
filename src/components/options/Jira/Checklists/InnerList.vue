@@ -11,7 +11,7 @@ const jiraStorage = useJiraStorage()
 const props = defineProps<{
     uuid: string,
     uid: string | number | null,
-    text: Record<string, any>
+    text: Record<string, string>
 }>()
 
 const emits = defineEmits(['close'])

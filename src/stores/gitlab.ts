@@ -121,9 +121,9 @@ export const useGitLabStorage = defineStore('gitLab', {
         async checkUrl() {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
-            const url = tab.url ?? ''
+            const url = tab?.url ?? ''
 
-            if (undefined === tab.id || '' === this.host || false === url.startsWith(this.host)) {
+            if (undefined === tab?.id || '' === this.host || false === url.startsWith(this.host)) {
                 return
             }
 
@@ -140,9 +140,9 @@ export const useGitLabStorage = defineStore('gitLab', {
             }
 
             this.currentProject = project.uuid
-            this.currentNumber = parseInt(matches.groups.number)
+            this.currentNumber = parseInt(matches.groups.number ?? '')
 
-            const tabId = tab.id
+            const tabId = tab?.id
 
             await new Promise<void>(resolve => {
                 chrome.scripting.executeScript(
@@ -160,7 +160,7 @@ export const useGitLabStorage = defineStore('gitLab', {
                     },
                     injectionResult => {
                         if (injectionResult.length > 0) {
-                            this.currentSource = injectionResult[0].result ?? null
+                            this.currentSource = injectionResult[0]?.result ?? null
                         }
 
                         resolve()
@@ -172,7 +172,7 @@ export const useGitLabStorage = defineStore('gitLab', {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
-            const url = tab.url ?? ''
+            const url = tab?.url ?? ''
 
             return url.startsWith(this.host) && url.match(/-\/merge_requests\/\d+/)
         },
@@ -180,12 +180,12 @@ export const useGitLabStorage = defineStore('gitLab', {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
-            const urlWithoutHost = (tab.url ?? '').replace(this.host, '')
+            const urlWithoutHost = (tab?.url ?? '').replace(this.host, '')
             const matches = urlWithoutHost.match(/(?<category>[^/]+)\/(?<project>[\w\W]+)\/-/)
 
             if (null === matches
                 || undefined === matches.groups
-                || false === this.categories.includes(matches.groups.category)
+                || false === this.categories.includes(matches.groups.category ?? '')
             ) {
                 return null
             }

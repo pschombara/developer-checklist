@@ -48,7 +48,7 @@ export const useMainStorage = defineStore('mainStorage', {
                 }
 
                 if ('main' !== (changes.optionsTab?.newValue ?? 'main')) {
-                    this.openTab = changes.optionsTab.newValue
+                    this.openTab = changes.optionsTab?.newValue
                 } else if (changes.optionsMain?.newValue.theme.color !== changes.optionsMain?.oldValue?.theme.color
                     || changes.optionsMain?.newValue.theme.schema !== changes.optionsMain?.oldValue?.theme.schema
                 ) {
@@ -121,7 +121,7 @@ export const useMainStorage = defineStore('mainStorage', {
             }
 
             for (const module of exportModules) {
-                const name = `options${module[0].toUpperCase()}${module.slice(1)}`
+                const name = `options${module.charAt(0).toUpperCase()}${module.slice(1)}`
                 const config = await chrome.storage.local.get<Record<string, any>>(name)
 
                 exportConfig[name] = config[name]
@@ -133,7 +133,7 @@ export const useMainStorage = defineStore('mainStorage', {
             const storeOptions: Record<string, any> = {}
 
             for (const module of importModules) {
-                const name = `options${module[0].toUpperCase()}${module.slice(1)}`
+                const name = `options${module.charAt(0).toUpperCase()}${module.slice(1)}`
 
                 storeOptions[name] = importData[name]
             }

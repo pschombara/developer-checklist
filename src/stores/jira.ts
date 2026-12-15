@@ -334,12 +334,12 @@ export const useJiraStorage = defineStore('jira', {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
-            if (undefined === tab.id) {
+            if (undefined === tab?.id) {
                 return
             }
 
             chrome.scripting.executeScript({
-                target: {tabId: tab.id},
+                target: {tabId: tab?.id},
                 func: async (comment: string, autoComment: boolean) => {
                     let commentArea = document.querySelector('.ak-editor-content-area > div[role=textbox]')
 
@@ -365,7 +365,7 @@ export const useJiraStorage = defineStore('jira', {
                 },
                 args: [comment, autoComment],
             }, injectionResult => {
-                if (false === injectionResult[0].result) {
+                if (false === injectionResult[0]?.result) {
                     throw new Error('Could not add comment.')
                 }
             })

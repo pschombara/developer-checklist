@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {BuildDraft} from '@/types/storage'
 import type {SubmitEventPromise} from 'vuetify'
 import {useJenkinsStorage} from '@/stores/jenkins.js'
 import {computed, ref} from 'vue'
@@ -7,7 +8,7 @@ import {computed, ref} from 'vue'
 const jenkinsStore = useJenkinsStorage()
 
 const props = defineProps<{
-    build: Record<string, any>,
+    build: BuildDraft,
     create: boolean,
 }>()
 
@@ -54,16 +55,16 @@ const saveBuild = async (event: SubmitEventPromise) => {
 
     if (null === buildData.value.uuid) {
         jenkinsStore.addBuild(
-            buildData.value.type,
-            buildData.value.job,
+            buildData.value.type as string,
+            buildData.value.job as string,
             buildData.value.label,
             buildData.value.name,
         )
     } else {
         jenkinsStore.updateBuild(
             buildData.value.uuid,
-            buildData.value.type,
-            buildData.value.job,
+            buildData.value.type as string,
+            buildData.value.job as string,
             buildData.value.label,
             buildData.value.name,
         )
