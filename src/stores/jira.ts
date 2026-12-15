@@ -6,15 +6,21 @@ import {useIssueStorage} from './issues.ts'
 import {usePopupStorage} from './popup.ts'
 import {useJenkinsStorage} from './jenkins.ts'
 import {useGitLabStorage} from './gitlab.ts'
+import type {
+    ChecklistCategory,
+    JiraBoard,
+    JiraChecklist,
+    JiraTemplate,
+} from '@/types/storage'
 
 export const useJiraStorage = defineStore('jira', {
     state: () => ({
         host: '',
         cleanup: 7,
         maximumIssues: 6,
-        boards: [],
-        checklists: [],
-        templates: [],
+        boards: [] as JiraBoard[],
+        checklists: [] as JiraChecklist[],
+        templates: [] as JiraTemplate[],
         loaded: false,
     }),
     getters: {
@@ -25,15 +31,15 @@ export const useJiraStorage = defineStore('jira', {
         getCleanup: state => state.cleanup,
         getMaximumIssues: state => state.maximumIssues,
         getChecklist: state => {
-            return uuid => {
+            return (uuid: string) => {
                 return state.checklists.find(checklist => checklist.uuid === uuid)
             }
         },
         getCategory: state => {
-            return (uuid, uid) => {
+            return (uuid: string, uid: string | number) => {
                 const checklist = state.checklists.find(checklist => checklist.uuid === uuid)
 
-                return checklist.checklist.find(category => category.uid === uid)
+                return checklist?.checklist.find(category => category.uid === uid)
             }
         },
         isLoaded: state => state.loaded,
@@ -52,11 +58,11 @@ export const useJiraStorage = defineStore('jira', {
             this.cleanup = options.optionsJira.cleanup
             this.maximumIssues = options.optionsJira.maximumIssues
 
-            options.optionsJira.boards.forEach(board => {
+            options.optionsJira.boards.forEach((board: JiraBoard) => {
                 this.boards.push({key: board.key, default: board.default})
             })
 
-            options.optionsJira.checklists.forEach(checklist => {
+            options.optionsJira.checklists.forEach((checklist: JiraChecklist) => {
                 this.checklists.push(
                     {
                         uuid: checklist.uuid,
@@ -70,7 +76,7 @@ export const useJiraStorage = defineStore('jira', {
                 )
             })
 
-            options.optionsJira.templates.forEach(template => {
+            options.optionsJira.templates.forEach((template: JiraTemplate) => {
                 this.templates.push(
                     {
                         id: template.id,
@@ -96,16 +102,16 @@ export const useJiraStorage = defineStore('jira', {
                 templates: toRaw(this.templates),
             }})
         },
-        updateUrl(url) {
+        updateUrl(url: string) {
             this.host = url
         },
-        updateCleanup(cleanup) {
+        updateCleanup(cleanup: number) {
             this.cleanup = cleanup
         },
-        updateMaximumIssues(maximumIssues) {
+        updateMaximumIssues(maximumIssues: number) {
             this.maximumIssues = maximumIssues
         },
-        addBoard(key, isDefault) {
+        addBoard(key: string, isDefault: boolean) {
             const currentDefault = this.boards.find(board => board.default)
 
             if (undefined !== currentDefault) {
@@ -114,8 +120,13 @@ export const useJiraStorage = defineStore('jira', {
 
             this.boards.push({key: key, default: isDefault})
         },
-        updateBoard(prevKey, key, isDefault) {
+        updateBoard(prevKey: string, key: string, isDefault: boolean) {
             const board = this.boards.find(board => board.key === prevKey)
+
+            if (undefined === board) {
+                return
+            }
+
             board.key = key
 
             if (isDefault && false === board.default) {
@@ -128,14 +139,14 @@ export const useJiraStorage = defineStore('jira', {
                 }
             }
         },
-        removeBoard(key) {
+        removeBoard(key: string) {
             const index = this.boards.findIndex(board => board.key === key)
 
             if (-1 !== index) {
                 this.boards.splice(index, 1)
             }
         },
-        addTemplate(title, subTitle, content) {
+        addTemplate(title: string, subTitle: string, content: string) {
             this.templates.push(
                 {
                     id: Uuid.generate(),
@@ -148,7 +159,7 @@ export const useJiraStorage = defineStore('jira', {
 
             Helper.resort(this.templates)
         },
-        updateTemplate(id, title, subTitle, content) {
+        updateTemplate(id: string, title: string, subTitle: string, content: string) {
             const template = this.templates.find(template => template.id === id)
 
             if (undefined === template) {
@@ -159,26 +170,26 @@ export const useJiraStorage = defineStore('jira', {
             template.subTitle = subTitle
             template.content = content
         },
-        removeTemplate(id) {
+        removeTemplate(id: string) {
             const index = this.templates.findIndex(template => template.id === id)
 
             if (-1 !== index) {
                 this.templates.splice(index, 1)
             }
         },
-        templateSortBefore(currentId, refId) {
+        templateSortBefore(currentId: string, refId: string) {
             const current = this.templates.find(template => template.id === currentId)
             const ref = this.templates.find(template => template.id === refId)
 
             Helper.sortBefore(this.templates, current, ref, 'id')
         },
-        templateSortAfter(currentId, refId) {
+        templateSortAfter(currentId: string, refId: string) {
             const current = this.templates.find(template => template.id === currentId)
             const ref = this.templates.find(template => template.id === refId)
 
             Helper.sortAfter(this.templates, current, ref, 'id')
         },
-        updateChecklistName(uuid, name) {
+        updateChecklistName(uuid: string, name: string) {
             const checklist = this.checklists.find(checklist => checklist.uuid === uuid)
 
             if (undefined === checklist) {
@@ -187,7 +198,7 @@ export const useJiraStorage = defineStore('jira', {
 
             checklist.name = name
         },
-        updateChecklistIcon(uuid, icon) {
+        updateChecklistIcon(uuid: string, icon: string) {
             const checklist = this.checklists.find(checklist => checklist.uuid === uuid)
 
             if (undefined === checklist) {
@@ -196,16 +207,23 @@ export const useJiraStorage = defineStore('jira', {
 
             checklist.icon = icon
         },
-        updateChecklistEnabled(uuid, enabled) {
+        updateChecklistEnabled(uuid: string, enabled: boolean) {
             const checklist = this.checklists.find(checklist => checklist.uuid === uuid)
 
             if (undefined === checklist) {
                 return
             }
 
-            checklist.icon = enabled
+            checklist.enabled = enabled
         },
-        updateBtnSuccess(uuid, enabled, text, comment, autoComment, successRequiredAll) {
+        updateBtnSuccess(
+            uuid: string,
+            enabled: boolean,
+            text: string,
+            comment: string,
+            autoComment: boolean,
+            successRequiredAll: boolean,
+        ) {
             const checklist = this.checklists.find(checklist => checklist.uuid === uuid)
 
             if (undefined === checklist) {
@@ -220,7 +238,7 @@ export const useJiraStorage = defineStore('jira', {
                 autoComment: autoComment,
             }
         },
-        updateBtnFailed(uuid, enabled, text, comment, autoComment) {
+        updateBtnFailed(uuid: string, enabled: boolean, text: string, comment: string, autoComment: boolean) {
             const checklist = this.checklists.find(checklist => checklist.uuid === uuid)
 
             if (undefined === checklist) {
@@ -234,30 +252,38 @@ export const useJiraStorage = defineStore('jira', {
                 autoComment: autoComment,
             }
         },
-        removeCategory(uuid, uid) {
+        removeCategory(uuid: string, uid: string | number) {
             const checklist = this.checklists.find(checklist => checklist.uuid === uuid)
 
             if (undefined === checklist) {
                 return
             }
 
-            const index = checklist.category.findIndex(category => category.uuid === uid)
+            const index = checklist.checklist.findIndex(category => category.uid === uid)
 
             if (-1 !== index) {
-                checklist.category.splice(index, 1)
+                checklist.checklist.splice(index, 1)
             }
         },
-        updateCategory(uuid, category) {
-            const checklist = this.checklists.find(checklist => checklist.uuid = uuid)
-            const currentCategory = checklist?.find(cat => cat.uid = category.uid)
+        updateCategory(uuid: string, category: ChecklistCategory) {
+            const checklist = this.checklists.find(checklist => checklist.uuid === uuid)
+            const currentCategory = checklist?.checklist.find(cat => cat.uid === category.uid)
+
+            if (undefined === currentCategory) {
+                return
+            }
 
             currentCategory.title = category.title
             currentCategory.items = category.items
 
             Helper.resort(currentCategory.items)
         },
-        addCategory(uuid, category) {
-            const checklist = this.checklists.find(checklist => checklist.uuid = uuid)
+        addCategory(uuid: string, category: Pick<ChecklistCategory, 'title' | 'items'>) {
+            const checklist = this.checklists.find(checklist => checklist.uuid === uuid)
+
+            if (undefined === checklist) {
+                return
+            }
 
             checklist.checklist.push({
                 uid: Uuid.generate(),
@@ -268,7 +294,7 @@ export const useJiraStorage = defineStore('jira', {
 
             Helper.resort(checklist.checklist)
         },
-        categorySortBefore(checklistUuid, currentId, refId) {
+        categorySortBefore(checklistUuid: string, currentId: string | number, refId: string | number) {
             const checklist = this.checklists.find(checklist => checklist.uuid === checklistUuid)
 
             if (undefined === checklist) {
@@ -280,7 +306,7 @@ export const useJiraStorage = defineStore('jira', {
 
             Helper.sortBefore(checklist.checklist, current, ref, 'uid')
         },
-        categorySortAfter(checklistUuid, currentId, refId) {
+        categorySortAfter(checklistUuid: string, currentId: string | number, refId: string | number) {
             const checklist = this.checklists.find(checklist => checklist.uuid === checklistUuid)
 
             if (undefined === checklist) {
@@ -292,7 +318,7 @@ export const useJiraStorage = defineStore('jira', {
 
             Helper.sortAfter(checklist.checklist, current, ref, 'uid')
         },
-        async addComment(templateId, autoComment) {
+        async addComment(templateId: string, autoComment: boolean) {
             const template = this.templates.find(item => item.id === templateId)
 
             if (undefined === template) {
@@ -308,9 +334,13 @@ export const useJiraStorage = defineStore('jira', {
             const popupStorage = usePopupStorage()
             const tab = await popupStorage.fetchCurrentTab()
 
+            if (undefined === tab.id) {
+                return
+            }
+
             chrome.scripting.executeScript({
                 target: {tabId: tab.id},
-                func: async (comment, autoComment) => {
+                func: async (comment: string, autoComment: boolean) => {
                     let commentArea = document.querySelector('.ak-editor-content-area > div[role=textbox]')
 
                     if (null === commentArea) {
@@ -374,7 +404,7 @@ export const useJiraStorage = defineStore('jira', {
 
                     return {
                         job: ci.job,
-                        name: '' !== (build?.label ?? '') ? build.label : (build?.name ?? ''),
+                        name: build?.label || build?.name || '',
                         build: ci.build,
                         url: jenkinsStorage.buildUrl(ci.job, ci.build, false),
                     }
@@ -382,7 +412,7 @@ export const useJiraStorage = defineStore('jira', {
                 exportedAt: new Date().toISOString(),
             }
         },
-        async replacePlaceholdersInComment(comment) {
+        async replacePlaceholdersInComment(comment: string) {
             const issueStorage = useIssueStorage()
             const popupStorage = usePopupStorage()
             const jenkinsStorage = useJenkinsStorage()
@@ -397,8 +427,8 @@ export const useJiraStorage = defineStore('jira', {
                 return null
             }
 
-            const mergeRequests = []
-            const ciBuilds = []
+            const mergeRequests: string[] = []
+            const ciBuilds: string[] = []
 
             issue.mergeRequests?.forEach(mr => {
                 mergeRequests.push(`<li>${gitlabStorage.buildUrl(mr.id, mr.number, mr.source, true)}</li>`)

@@ -9,7 +9,7 @@ export class Discord {
             field.value += `[${issue}](${jiraUrl}/browse/${issue})\n`
         }
 
-        const data = {
+        const data: Record<string, any> = {
             content: msg,
             allowed_mentions: {
                 parse: ['everyone'],
@@ -17,11 +17,11 @@ export class Discord {
         }
 
         if ('' !== name) {
-            data['username'] = name + ' (Checklist)'
+            data.username = name + ' (Checklist)'
         }
 
         if ('' !== field.value) {
-            data['embeds'] = [
+            data.embeds = [
                 {
                     color: 1668818,
                     fields: [field],

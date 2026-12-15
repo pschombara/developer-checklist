@@ -6,6 +6,8 @@ import {useJiraStorage} from './jira.ts'
 import {Google} from '@/utils/chat/google.ts'
 import {Discord} from '@/utils/chat/discord.ts'
 import type { Client } from '@/types/chat/client.ts'
+import type {Message} from '@/types/chat/message'
+import type {Room} from '@/types/chat/room'
 import {ClientProviderEnum} from '@/types/chat/enum/ClientProviderEnum'
 import {ChatStatusEnum} from '@/types/chat/enum/ChatStatusEnum'
 import {Matrix} from '@/utils/chat/matrix'
@@ -94,7 +96,9 @@ export const useChatStorage = defineStore('chat', {
             this.init(options.optionsChat)
         },
         init(options: Record<string, any>) {
-            for (const [client, data] of Object.entries(options)) {
+            for (const [name, data] of Object.entries(options)) {
+                const client = name as ClientProviderEnum
+
                 this.clients[client] = {
                     enabled: data.enabled,
                     name: data.name,
@@ -103,11 +107,11 @@ export const useChatStorage = defineStore('chat', {
                     messages: [],
                 }
 
-                data.rooms.forEach(room => {
+                data.rooms.forEach((room: Room) => {
                     this.clients[client].rooms.push({id: room.id, name: room.name, url: room.url, sort: room.sort})
                 })
 
-                data.messages.forEach(msg => {
+                data.messages.forEach((msg: Message) => {
                     this.clients[client].messages.push({id: msg.id, name: msg.name, content: msg.content, sort: msg.sort})
                 })
 
@@ -135,7 +139,7 @@ export const useChatStorage = defineStore('chat', {
             }
 
             Object.keys(this.clients).forEach(client => {
-                this.clients[client].main = client === mainClient
+                this.clients[client as ClientProviderEnum].main = client === mainClient
             })
         },
         createMessage(client: ClientProviderEnum, name: string, content: string) {
@@ -275,6 +279,10 @@ export const useChatStorage = defineStore('chat', {
             const name = this.clients[client].name ?? ''
 
             const room = this.getRooms(client).find(item => item.id === roomId)
+
+            if (undefined === msgItem || undefined === room) {
+                return
+            }
 
             if (ClientProviderEnum.google === client) {
                 msg = Google.format(msgItem.content, toRaw(issueKeys), url, name)

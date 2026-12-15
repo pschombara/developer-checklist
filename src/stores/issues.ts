@@ -4,10 +4,11 @@ import {usePopupStorage} from './popup.ts'
 import _ from 'lodash'
 import {useGitLabStorage} from './gitlab.ts'
 import {useJenkinsStorage} from './jenkins.ts'
+import type {Issue, IssueCiBuild, IssueMergeRequest} from '@/types/storage'
 
 export const useIssueStorage = defineStore('issues', {
     state: () => ({
-        issues: [],
+        issues: [] as Issue[],
         loaded: false,
     }),
     getters: {
@@ -25,10 +26,10 @@ export const useIssueStorage = defineStore('issues', {
         getIssues: state => state.issues,
         isLoaded: state => state.loaded,
         hasIssue: state => {
-            return key => undefined !== state.issues.find(issue => issue.key === key)
+            return (key: string) => undefined !== state.issues.find(issue => issue.key === key)
         },
         getIssue: state => {
-            return key => state.issues.find(issue => issue.key === key)
+            return (key: string | null) => state.issues.find(issue => issue.key === key)
         },
     },
     actions: {
@@ -56,8 +57,8 @@ export const useIssueStorage = defineStore('issues', {
                 this.issues.push({
                     key: key,
                     checklist: issue.checklist,
-                    ciBuilds: issue.ciBuilds.filter(build => undefined !== jenkinsStorage.getBuild(build.job)),
-                    mergeRequests: issue.mergeRequests.filter(mr => undefined !== gitLabStorage.getProject(mr.id)),
+                    ciBuilds: issue.ciBuilds.filter((build: IssueCiBuild) => undefined !== jenkinsStorage.getBuild(build.job)),
+                    mergeRequests: issue.mergeRequests.filter((mr: IssueMergeRequest) => undefined !== gitLabStorage.getProject(mr.id)),
                     openTab: issue.openTab,
                     pinned: issue.pinned,
                     title: issue.title,
@@ -80,17 +81,27 @@ export const useIssueStorage = defineStore('issues', {
             this.issues = []
             await this.load(true)
         },
-        async pin(key) {
+        async pin(key: string) {
             const issue = this.issues.find(item => item.key === key)
+
+            if (undefined === issue) {
+                return
+            }
+
             issue.pinned = true
             await this.updateInStorage(issue)
         },
-        async unpin(key) {
+        async unpin(key: string) {
             const issue = this.issues.find(item => item.key === key)
+
+            if (undefined === issue) {
+                return
+            }
+
             issue.pinned = false
             await this.updateInStorage(issue)
         },
-        async startWork(key) {
+        async startWork(key: string) {
             const currentWork = this.issues.find(item => item.work)
             const startWork = this.issues.find(item => item.key === key)
 
@@ -104,7 +115,7 @@ export const useIssueStorage = defineStore('issues', {
                 await this.updateInStorage(startWork)
             }
         },
-        async stopWork(key) {
+        async stopWork(key: string) {
             const workIssue = this.issues.find(item => item.key === key)
 
             if (undefined === workIssue || false === workIssue.work) {
@@ -114,13 +125,10 @@ export const useIssueStorage = defineStore('issues', {
             workIssue.work = false
             await this.updateInStorage(workIssue)
         },
-        async updateInStorage(issue) {
-            const storageData = {}
-            const clone = _.cloneDeep(issue)
-            delete clone.key
-            storageData[issue.key] = clone
+        async updateInStorage(issue: Issue) {
+            const {key, ...data} = _.cloneDeep(issue)
 
-            await chrome.storage.local.set(storageData)
+            await chrome.storage.local.set({[key]: data})
         },
         /**
          * Removes the issues that were not used for the number of days set in the options. Pinned issues and
@@ -145,7 +153,7 @@ export const useIssueStorage = defineStore('issues', {
                 await this.removeIssue(issue.key)
             }
         },
-        async removeIssue(key) {
+        async removeIssue(key: string) {
             const index = this.issues.findIndex(issue => issue.key === key)
 
             if (-1 === index) {
@@ -155,16 +163,20 @@ export const useIssueStorage = defineStore('issues', {
             this.issues.splice(index, 1)
             await chrome.storage.local.remove(key)
         },
-        async openIssue(key) {
+        async openIssue(key: string) {
             const issue = this.issues.find(item => item.key === key)
+
+            if (undefined === issue) {
+                return
+            }
 
             issue.updateDate = Date.now() / 1000
 
             await this.initChecklist(issue)
             await this.updateInStorage(issue)
         },
-        async createIssue(key, tab) {
-            const issue = {
+        async createIssue(key: string, tab: chrome.tabs.Tab) {
+            const issue: Issue = {
                 key: key,
                 checklist: {},
                 ciBuilds: [],
@@ -176,15 +188,19 @@ export const useIssueStorage = defineStore('issues', {
                 work: false,
             }
 
+            if (undefined === tab.id) {
+                return
+            }
+
             chrome.scripting.executeScript(
                 {
                     target: {tabId: tab.id},
                     func: () => {
-                        return document.querySelector<HTMLElement>('h1[data-testid="issue.views.issue-base.foundation.summary.heading"]').innerText
+                        return document.querySelector<HTMLElement>('h1[data-testid="issue.views.issue-base.foundation.summary.heading"]')?.innerText ?? ''
                     },
                 },
                 async injectionResult => {
-                    issue.title = injectionResult[0].result
+                    issue.title = injectionResult[0].result as string
                     await this.initChecklist(issue)
                     await this.updateInStorage(issue)
 
@@ -192,7 +208,7 @@ export const useIssueStorage = defineStore('issues', {
                 },
             )
         },
-        async initChecklist(issue) {
+        async initChecklist(issue: Issue) {
             const jiraStorage = useJiraStorage()
             await jiraStorage.load()
 
@@ -202,7 +218,7 @@ export const useIssueStorage = defineStore('issues', {
                 }
             }
         },
-        async toggleChecklistEntry(issueKey, checklistUuid, uid) {
+        async toggleChecklistEntry(issueKey: string, checklistUuid: string, uid: string | number) {
             const issue = this.getIssue(issueKey)
 
             if (undefined === issue) {
@@ -221,18 +237,18 @@ export const useIssueStorage = defineStore('issues', {
 
             await this.updateInStorage(issue)
         },
-        async clearChecklist(issueKey) {
+        async clearChecklist(issueKey: string) {
             const issue = this.getIssue(issueKey)
 
             if (undefined === issue) {
                 return
             }
 
-            issue.checklist = []
+            issue.checklist = {}
             await this.initChecklist(issue)
             await this.updateInStorage(issue)
         },
-        async addCiBuild(issueKey, job, build) {
+        async addCiBuild(issueKey: string, job: string, build: number) {
             const issue = this.getIssue(issueKey)
 
             if (undefined === issue) {
@@ -250,7 +266,7 @@ export const useIssueStorage = defineStore('issues', {
 
             await this.updateInStorage(issue)
         },
-        async exchangeCiBuild(issueKey, job, buildId) {
+        async exchangeCiBuild(issueKey: string, job: string, buildId: number) {
             const issue = this.getIssue(issueKey)
 
             if (undefined === issue) {
@@ -267,7 +283,7 @@ export const useIssueStorage = defineStore('issues', {
 
             await this.updateInStorage(issue)
         },
-        async removeCiBuild(issueKey, job, build) {
+        async removeCiBuild(issueKey: string, job: string, build: number) {
             const issue = this.getIssue(issueKey)
 
             if (undefined === issue) {
@@ -284,7 +300,7 @@ export const useIssueStorage = defineStore('issues', {
 
             await this.updateInStorage(issue)
         },
-        async addMergeRequest(issueKey, id, number, source) {
+        async addMergeRequest(issueKey: string, id: string, number: number, source: string) {
             const issue = this.getIssue(issueKey)
 
             if (undefined === issue) {
@@ -305,7 +321,7 @@ export const useIssueStorage = defineStore('issues', {
 
             await this.updateInStorage(issue)
         },
-        async removeMergeRequest(issueKey, id, number) {
+        async removeMergeRequest(issueKey: string, id: string, number: number) {
             const issue = this.getIssue(issueKey)
 
             if (undefined === issue) {

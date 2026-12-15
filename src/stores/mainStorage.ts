@@ -116,7 +116,7 @@ export const useMainStorage = defineStore('mainStorage', {
             return config
         },
         async exportOptions(exportModules: Array<string>) {
-            const exportConfig = {
+            const exportConfig: Record<string, any> = {
                 version: migration.version,
             }
 
@@ -129,8 +129,8 @@ export const useMainStorage = defineStore('mainStorage', {
 
             return exportConfig
         },
-        async importOptions(importData, importModules: Array<string>) {
-            const storeOptions = {}
+        async importOptions(importData: Record<string, any>, importModules: Array<string>) {
+            const storeOptions: Record<string, any> = {}
 
             for (const module of importModules) {
                 const name = `options${module[0].toUpperCase()}${module.slice(1)}`

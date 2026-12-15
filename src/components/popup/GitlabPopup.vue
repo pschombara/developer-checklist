@@ -81,7 +81,7 @@ const issues = computed(() => {
             return a.pinned ? -1 : 1
         }
 
-        return a.date > b.date ? -1 : 1
+        return a.updateDate > b.updateDate ? -1 : 1
     })
 
     return data

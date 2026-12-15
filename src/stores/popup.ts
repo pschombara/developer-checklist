@@ -8,9 +8,9 @@ import {useGitLabStorage} from './gitlab.ts'
 export const usePopupStorage = defineStore('popup', {
     state: () => ({
         optionsValid: false,
-        currentIssue: null,
+        currentIssue: null as string | null,
         currentUrl: '',
-        switchTab: null,
+        switchTab: null as string | null,
     }),
     getters: {
         getSwitchTab: state => state.switchTab,
@@ -38,7 +38,7 @@ export const usePopupStorage = defineStore('popup', {
                 return
             }
 
-            this.currentUrl = data.url
+            this.currentUrl = data.url ?? ''
             const issueStorage = useIssueStorage()
 
             if (this.currentUrl.startsWith(jiraStorage.getUrl)) {
@@ -48,14 +48,20 @@ export const usePopupStorage = defineStore('popup', {
                     return
                 }
 
-                this.currentIssue = this.currentUrl.match(regex)[0] ?? null
+                const issueKey = this.currentUrl.match(regex)?.[0]
+
+                if (undefined === issueKey) {
+                    return
+                }
+
+                this.currentIssue = issueKey
 
                 await issueStorage.load()
 
-                if (issueStorage.hasIssue(this.currentIssue)) {
-                    await issueStorage.openIssue(this.currentIssue)
+                if (issueStorage.hasIssue(issueKey)) {
+                    await issueStorage.openIssue(issueKey)
                 } else {
-                    await issueStorage.createIssue(this.currentIssue, data)
+                    await issueStorage.createIssue(issueKey, data)
                 }
 
                 this.switchTab = 'jira'
@@ -79,7 +85,7 @@ export const usePopupStorage = defineStore('popup', {
                 this.switchTab = 'gitLab'
             }
         },
-        setCurrentIssue(issueKey) {
+        setCurrentIssue(issueKey: string) {
             this.currentIssue = issueKey
         },
         async fetchCurrentTab() {
