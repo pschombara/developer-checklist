@@ -29,8 +29,8 @@ const issueHeader = [
 
 const optionsValid = ref(false)
 const project = ref('')
-const number = ref(null)
-const issue = ref(null)
+const number = ref<number | null>(null)
+const issue = ref<string | null>(null)
 const copyMergeUrl = ref()
 const message = ref()
 const autodetect = ref(false)
@@ -40,10 +40,10 @@ const onHost = ref(false)
 const defaultAutoProject = {
     title: '',
     item: {
-        domain: null,
-        project: null,
-        uuid: null,
-        ciBuild: null,
+        domain: null as string | null,
+        project: null as string | null,
+        uuid: null as string | null,
+        ciBuild: null as string | null,
     },
     current: null,
     saveButton: text.add,
@@ -64,10 +64,10 @@ const mergeUrl = computed(() => {
 
     const source = gitlabStorage.getCurrentSource
 
-    return gitlabStorage.buildUrl(project.value, number.value, source, true)
+    return gitlabStorage.buildUrl(project.value, number.value as number, source ?? '', true)
 })
 
-const issueData = computed<any>(() => issueStorage.getIssue(issue.value))
+const issueData = computed<any>(() => issue.value ? issueStorage.getIssue(issue.value) : undefined)
 
 const issues = computed(() => {
     const data = _.cloneDeep(issueStorage.getIssues)
@@ -110,7 +110,7 @@ const load = async () => {
     }
 }
 
-const openOptions = tab => {
+const openOptions = (tab: string) => {
     mainStorage.changeMainTab(tab)
     chrome.runtime.openOptionsPage()
 }
@@ -125,11 +125,23 @@ const copy = async () => {
     message.value.show()
 }
 
-const attachToIssue = () => issueStorage.addMergeRequest(issue.value, project.value, number.value, gitlabStorage.getCurrentSource ?? '')
-const removeFromIssue = (id, number) => issueStorage.removeMergeRequest(issue.value, id, number)
-const projectName = id => gitlabStorage.getProject(id)?.project
+const attachToIssue = () => {
+    if (null === issue.value || null === number.value) {
+        return
+    }
 
-const openMergeRequest = (id, number) => {
+    return issueStorage.addMergeRequest(issue.value, project.value, number.value, gitlabStorage.getCurrentSource ?? '')
+}
+const removeFromIssue = (id: string, number: number) => {
+    if (null === issue.value) {
+        return
+    }
+
+    return issueStorage.removeMergeRequest(issue.value, id, number)
+}
+const projectName = (id: string) => gitlabStorage.getProject(id)?.project
+
+const openMergeRequest = (id: string, number: number) => {
     const url = gitlabStorage.buildUrl(id, number, '', false)
 
     if ('' === url) {
@@ -139,7 +151,7 @@ const openMergeRequest = (id, number) => {
     chrome.tabs.create({url})
 }
 
-const copyMergeRequest = async (id, number, source) => {
+const copyMergeRequest = async (id: string, number: number, source: string) => {
     const url = gitlabStorage.buildUrl(id, number, source, true)
 
     if ('' === url) {
@@ -152,9 +164,9 @@ const copyMergeRequest = async (id, number, source) => {
     message.value.show()
 }
 
-const openJenkinsParamPage = (projectId, branch) => {
+const openJenkinsParamPage = (projectId: string, branch: string) => {
     const project = projects.value.find(item => item.uuid === projectId)
-    const ciBuild = jenkinsStorage.getBuilds.find(item => item.uuid === project.ciBuild)
+    const ciBuild = jenkinsStorage.getBuilds.find(item => item.uuid === project?.ciBuild)
     const host = jenkinsStorage.getHost
 
     if (undefined === ciBuild || '' === host) {
@@ -166,10 +178,10 @@ const openJenkinsParamPage = (projectId, branch) => {
     chrome.tabs.create({url})
 }
 
-const hasCiBuild = projectId => {
+const hasCiBuild = (projectId: string) => {
     const project = projects.value.find(item => item.uuid === projectId)
 
-    return undefined !== jenkinsStorage.getBuilds.find(item => item.uuid === project.ciBuild)
+    return undefined !== jenkinsStorage.getBuilds.find(item => item.uuid === project?.ciBuild)
 }
 
 const openDetect = async () => {

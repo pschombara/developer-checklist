@@ -279,7 +279,7 @@ describe('issue store', () => {
 
         await store.updateInStorage(issue())
 
-        const [saved] = vi.mocked(chrome.storage.local.set).mock.calls[0]
+        const [saved] = vi.mocked(chrome.storage.local.set).mock.calls[0] as unknown as [Record<string, any>]
         expect(Object.keys(saved)).toEqual(['ABC-1'])
         expect(saved['ABC-1']).not.toHaveProperty('key')
         expect(saved['ABC-1'].title).toBe('Title')

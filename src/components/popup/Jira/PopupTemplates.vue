@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {JiraTemplate} from '@/types/storage'
 import CopiedToClipboard from '../mixed/CopiedToClipboard.vue'
 import {computed, ref} from 'vue'
 import {useJiraStorage} from '@/stores/jira'
@@ -15,7 +16,7 @@ const text = {
     exportTicketData: i18n.getMessage('exportTicketData'),
 }
 
-const template = ref(null)
+const template = ref<JiraTemplate | null>(null)
 const message = ref()
 const exportLink = ref()
 
@@ -25,10 +26,20 @@ if (templates.value.length > 0) {
     template.value = templates.value[0]
 }
 
-const addComment = () => jiraStorage.addComment(template.value.id, false)
+const addComment = () => template.value && jiraStorage.addComment(template.value.id, false)
 
 const copyComment = async () => {
-    const blob = new Blob([await jiraStorage.replacePlaceholdersInComment(template.value.content)], {type: 'text/html'})
+    if (null === template.value) {
+        return
+    }
+
+    const comment = await jiraStorage.replacePlaceholdersInComment(template.value.content)
+
+    if (null === comment) {
+        return
+    }
+
+    const blob = new Blob([comment], {type: 'text/html'})
     await navigator.clipboard.write([new ClipboardItem({['text/html']: blob})])
     message.value.show()
 }

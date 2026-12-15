@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 
+import type {SubmitEventPromise} from 'vuetify'
+import type {JiraTemplate} from '@/types/storage'
 import {computed, ref} from 'vue'
 import {useJiraStorage} from '@/stores/jira'
 
@@ -20,7 +22,7 @@ const text = {
 const defaultTemplate = {
     currentTitle: i18n.getMessage('NewTemplate'),
     text: '',
-    id: null,
+    id: null as string | null,
     title: '',
     subTitle: '',
     content: '',
@@ -36,27 +38,27 @@ const newTemplate = ref({...defaultTemplate})
 
 const templateToRemove = ref({
     title: '',
-    id: null,
+    id: null as string | null,
 })
 
 const titleRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => value.length <= 25 || i18n.getMessage('errMaxLength', '25'),
-    value => false === checkDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => value.length <= 25 || i18n.getMessage('errMaxLength', '25'),
+    (value: string) => false === checkDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const subTitleRules = [
-    value => value.length <= 50 || i18n.getMessage('errMaxLength', '50'),
+    (value: string) => value.length <= 50 || i18n.getMessage('errMaxLength', '50'),
 ]
 
 const contentRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => value.length <= 500 || i18n.getMessage('errMaxLength', '500'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => value.length <= 500 || i18n.getMessage('errMaxLength', '500'),
 ]
 
 const dialogEditTemplate = ref(false)
 const deleteTemplate = ref(false)
-const sortTemplate = ref(null)
+const sortTemplate = ref<JiraTemplate | null>(null)
 
 const templates = computed(() => {
     return jiraStorage.getTemplates
@@ -67,9 +69,9 @@ const templateHeaders = [
     { title: '', key: 'actions', align: 'end' as const, sortable: false},
 ]
 
-const openTemplate = template => {
+const openTemplate = (template: Omit<JiraTemplate, 'id'> & {id: string | null, currentTitle?: string}) => {
     editTemplate.value = {
-        currentTitle: null === template.id ? template.currentTitle : template.title,
+        currentTitle: (null === template.id ? template.currentTitle : template.title) ?? '',
         text: null === template.id ? text.add : text.save,
         id: template.id,
         title: template.title,
@@ -87,7 +89,7 @@ const openTemplate = template => {
 
 const closeTemplate = () => dialogEditTemplate.value = false
 
-const saveTemplate = async event => {
+const saveTemplate = async (event: SubmitEventPromise) => {
     const result = await event
 
     if (false === result.valid) {
@@ -112,7 +114,7 @@ const saveTemplate = async event => {
     closeTemplate()
 }
 
-const openRemoveTemplate = template => {
+const openRemoveTemplate = (template: JiraTemplate) => {
     templateToRemove.value = {title: template.title, id: template.id}
     deleteTemplate.value = true
 }
@@ -123,11 +125,15 @@ const closeRemoveTemplate = () => {
 }
 
 const removeTemplate = () => {
+    if (null === templateToRemove.value.id) {
+        return
+    }
+
     jiraStorage.removeTemplate(templateToRemove.value.id)
     closeRemoveTemplate()
 }
 
-const checkDuplicated = value => {
+const checkDuplicated = (value: string) => {
     const template = jiraStorage.getTemplates.find(template => template.title === value)
 
     if (undefined === template) {
@@ -141,14 +147,14 @@ const checkDuplicated = value => {
     return editTemplate.value.title !== value
 }
 
-const keyUpTemplateContent = e => {
+const keyUpTemplateContent = (e: KeyboardEvent) => {
     editTemplate.value.position = {
-        start: e.target.selectionStart,
-        end: e.target.selectionEnd,
+        start: (e.target as HTMLTextAreaElement).selectionStart,
+        end: (e.target as HTMLTextAreaElement).selectionEnd,
     }
 }
 
-const addToContent = text => {
+const addToContent = (text: string) => {
     if (-1 === editTemplate.value.position.start
         && editTemplate.value.position.start === editTemplate.value.position.end
     ) {
@@ -162,13 +168,21 @@ const addToContent = text => {
     }
 }
 
-const startSort = template => sortTemplate.value = template
+const startSort = (template: JiraTemplate) => sortTemplate.value = template
 const cancelSort = () => sortTemplate.value = null
 
-const insertBefore = template => {
+const insertBefore = (template: JiraTemplate) => {
+    if (null === sortTemplate.value) {
+        return
+    }
+
     jiraStorage.templateSortBefore(sortTemplate.value.id, template.id)
 }
-const insertAfter = template => {
+const insertAfter = (template: JiraTemplate) => {
+    if (null === sortTemplate.value) {
+        return
+    }
+
     jiraStorage.templateSortAfter(sortTemplate.value.id, template.id)
 }
 </script>

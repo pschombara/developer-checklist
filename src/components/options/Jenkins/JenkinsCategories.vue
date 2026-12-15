@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {SubmitEventPromise} from 'vuetify'
 import {computed, ref} from 'vue'
 import {useJenkinsStorage} from '@/stores/jenkins.ts'
 
@@ -21,14 +22,14 @@ const text = {
 }
 
 const categoryRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => false === checkCategoryDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => false === checkCategoryDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const defaultCategory = {name: ''}
 const searchCategory = ref('')
 const dialogDeleteCategory = ref(false)
-const deleteCategory = ref<Record<string, any>>({})
+const deleteCategory = ref<{name: string}>({name: ''})
 const dialogCategory = ref({
     open: false,
     title: '',
@@ -48,7 +49,7 @@ const categories = computed(() => {
     })
 })
 
-const openCategory = category => {
+const openCategory = (category: {name: string}) => {
     dialogCategory.value = {
         open: true,
         title: i18n.getMessage('TitleUpdate', category.name),
@@ -73,7 +74,7 @@ const closeDialogCategory = () => {
     dialogCategory.value.current = null
 }
 
-const saveCategory = async event => {
+const saveCategory = async (event: SubmitEventPromise) => {
     const result = await event
 
     if (false === result.valid) {
@@ -89,22 +90,22 @@ const saveCategory = async event => {
     closeDialogCategory()
 }
 
-const openDialogDeleteCategory = category => {
+const openDialogDeleteCategory = (category: {name: string}) => {
     dialogDeleteCategory.value = true
     deleteCategory.value = {...category}
 }
 
-const removeCategory = category => {
+const removeCategory = (category: {name: string}) => {
     jenkinsStorage.removeCategory(category.name)
     closeDialogDeleteCategory()
 }
 
 const closeDialogDeleteCategory = () => {
     dialogDeleteCategory.value = false
-    deleteCategory.value = {}
+    deleteCategory.value = {name: ''}
 }
 
-const checkCategoryDuplicated = value => {
+const checkCategoryDuplicated = (value: string) => {
     if (false === jenkinsStorage.getCategories.map(x => x.toLowerCase()).includes(value.toLowerCase())) {
         return false
     }

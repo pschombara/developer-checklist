@@ -67,21 +67,21 @@ export const useChatStorage = defineStore('chat', {
             }
         },
         getMessages: state => {
-            return (client: ClientProviderEnum) => {
-                return state.clients[client]?.messages ?? []
+            return (client: ClientProviderEnum | null) => {
+                return (client ? state.clients[client]?.messages : null) ?? []
             }
         },
         getRooms: state => {
-            return (client: ClientProviderEnum) => {
-                return state.clients[client]?.rooms ?? []
+            return (client: ClientProviderEnum | null) => {
+                return (client ? state.clients[client]?.rooms : null) ?? []
             }
         },
         getClients: state => {
-            const enabledClients = []
+            const enabledClients: Array<{client: ClientProviderEnum, main: boolean}> = []
 
             for (const [client, data] of Object.entries(state.clients)) {
                 if (data.enabled) {
-                    enabledClients.push({client: client, main: data.main})
+                    enabledClients.push({client: client as ClientProviderEnum, main: data.main})
                 }
             }
 

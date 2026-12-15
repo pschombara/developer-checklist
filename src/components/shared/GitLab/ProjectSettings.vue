@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {SubmitEventPromise} from 'vuetify'
 import {computed, ref} from 'vue'
 import {useJenkinsStorage} from '@/stores/jenkins'
 import {useGitLabStorage} from '@/stores/gitlab'
@@ -22,12 +23,12 @@ const text = {
 }
 
 const domainRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
 ]
 
 const projectRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
-    value => false === checkProjectDuplicated(value) || i18n.getMessage('errDuplicated'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => false === checkProjectDuplicated(value) || i18n.getMessage('errDuplicated'),
 ]
 
 const ciProjects = computed(() => jenkinsStorage.getBuilds)
@@ -40,7 +41,7 @@ const categories = computed(() => {
 const projectData = ref(props.project)
 const projectForm = ref()
 
-const saveProject = async event => {
+const saveProject = async (event: SubmitEventPromise) => {
     const result = await event
 
     if (false === result.valid) {
@@ -65,7 +66,7 @@ const saveProject = async event => {
     emits('close')
 }
 
-const checkProjectDuplicated = value => {
+const checkProjectDuplicated = (value: string) => {
     const projects = gitLabStorage.getProjects
 
     if (null === value) {

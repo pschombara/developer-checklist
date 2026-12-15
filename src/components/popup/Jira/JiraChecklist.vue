@@ -1,21 +1,22 @@
 <script lang="ts" setup>
 
+import type {ChecklistButton} from '@/types/storage'
 import {computed} from 'vue'
 import {useJiraStorage} from '@/stores/jira.js'
 import {useIssueStorage} from '@/stores/issues.js'
 
 const property = defineProps<{
     uuid: string,
-    issue: string
+    issue: string | null
 }>()
 
 const jiraStorage = useJiraStorage()
 const issueStorage = useIssueStorage()
 
 const checklist = computed<any>(() => jiraStorage.getChecklist(property.uuid))
-const checked = computed(() => issueStorage.getIssue(property.issue).checklist)
+const checked = computed(() => issueStorage.getIssue(property.issue)?.checklist ?? null)
 
-const isChecked = uuid => {
+const isChecked = (uuid: string | number) => {
     if (null === checked.value || undefined === checked.value[property.uuid]) {
         return false
     }
@@ -23,20 +24,20 @@ const isChecked = uuid => {
     return checked.value[property.uuid].includes(uuid)
 }
 
-const checkGroupCompleted = uuid => {
+const checkGroupCompleted = (uuid: string | number) => {
     if (null === checked.value || undefined === checked.value[property.uuid]) {
         return false
     }
 
     const data = Object.values<any>(checklist.value.checklist).find(item => item.uid === uuid)
-    const entries = Object.values<any>(data.items).map(item => item.id)
+    const entries = Object.values<any>(data?.items ?? []).map(item => item.id)
 
-    return entries.every(val => checked.value[property.uuid].includes(val))
+    return entries.every(val => checked.value?.[property.uuid]?.includes(val))
 }
 
-const toggleCheck = id => issueStorage.toggleChecklistEntry(property.issue, property.uuid, id)
-const addComment = button => jiraStorage.addComment(button.comment, button.autoComment)
-const redo = () => issueStorage.clearChecklist(property.issue)
+const toggleCheck = (id: string | number) => property.issue && issueStorage.toggleChecklistEntry(property.issue, property.uuid, id)
+const addComment = (button: ChecklistButton) => jiraStorage.addComment(button.comment, button.autoComment)
+const redo = () => property.issue && issueStorage.clearChecklist(property.issue)
 </script>
 
 <template>

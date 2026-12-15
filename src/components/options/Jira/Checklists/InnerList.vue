@@ -10,7 +10,7 @@ const jiraStorage = useJiraStorage()
 
 const props = defineProps<{
     uuid: string,
-    uid: string,
+    uid: string | number | null,
     text: Record<string, any>
 }>()
 
@@ -25,22 +25,22 @@ const header = [
 ]
 
 const nameRules = [
-    value => !!value || i18n.getMessage('errNotBlank'),
+    (value: string) => !!value || i18n.getMessage('errNotBlank'),
 ]
 
-const defaultChecklist = {
-    uid: null,
+const defaultChecklist: ChecklistCategory = {
+    uid: '',
     title: '',
     sort: -1,
     items: [],
 }
 
-const checklist = ref<ChecklistCategory>({...defaultChecklist} as ChecklistCategory)
+const checklist = ref<ChecklistCategory>({...defaultChecklist, items: []})
 
 const sortItem = ref<ChecklistItem | null>(null)
 
 const defaultEntry = {
-    id: null,
+    id: null as string | null,
     text: '',
     open: false,
 }
@@ -50,20 +50,22 @@ const entry = ref({...defaultEntry})
 
 const getCategory = () => {
     if (null === props.uid) {
-        checklist.value = {...defaultChecklist} as ChecklistCategory
+        checklist.value = {...defaultChecklist, items: []}
 
         return
     }
 
-    checklist.value = {...jiraStorage.getCategory(props.uuid, props.uid)}
+    const category = jiraStorage.getCategory(props.uuid, props.uid)
+
+    checklist.value = category ? {...category} : {...defaultChecklist, items: []}
 }
 
 watch(() => props.uid, () => {
     getCategory()
 })
 
-const startSort = item => sortItem.value = item
-const openRemoveEntry = item => {
+const startSort = (item: ChecklistItem) => sortItem.value = item
+const openRemoveEntry = (item: ChecklistItem) => {
     deleteElement.value = {
         id: item.id,
         text: item.text,
@@ -84,8 +86,8 @@ const removeEntry = () => {
     closeRemoveEntry()
 }
 
-const insertBefore = item => Helper.sortBefore(checklist.value.items, sortItem.value, item, 'id')
-const insertAfter = item => Helper.sortAfter(checklist.value.items, sortItem.value, item, 'id')
+const insertBefore = (item: ChecklistItem) => Helper.sortBefore(checklist.value.items, sortItem.value, item, 'id')
+const insertAfter = (item: ChecklistItem) => Helper.sortAfter(checklist.value.items, sortItem.value, item, 'id')
 const cancelSort = () => sortItem.value = null
 
 const saveCategory = () => {
@@ -96,11 +98,11 @@ const saveCategory = () => {
 const addCategory = () => {
     jiraStorage.addCategory(props.uuid, checklist.value)
 
-    checklist.value = {...defaultChecklist} as ChecklistCategory
+    checklist.value = {...defaultChecklist, items: []}
     emits('close')
 }
 
-const openEntry = item => {
+const openEntry = (item: Pick<ChecklistItem, 'text'> & {id: string | null}) => {
     entry.value = {
         id: item.id,
         text: item.text,
@@ -112,7 +114,10 @@ const closeEntry = () => entry.value = {...defaultEntry}
 
 const saveEntry = () => {
     const element = checklist.value.items.find(item => item.id === entry.value.id)
-    element.text = entry.value.text
+
+    if (undefined !== element) {
+        element.text = entry.value.text
+    }
 
     closeEntry()
 }
@@ -211,14 +216,14 @@ getCategory()
                         variant="plain"
                         icon="fas fa-sort-up"
                         size="small"
-                        :disabled="item.sort - 1 === sortItem.sort"
+                        :disabled="(item.sort ?? 0) - 1 === sortItem.sort"
                        @click="insertBefore(item)"></v-btn>
                     <v-btn
                         v-if="sortItem && sortItem.id !== item.id"
                         variant="plain"
                         icon="fas fa-sort-down"
                         size="small"
-                       :disabled="item.sort + 1 === sortItem.sort"
+                       :disabled="(item.sort ?? 0) + 1 === sortItem.sort"
                         @click="insertAfter(item)"></v-btn>
                     <v-btn
                         v-if="sortItem && sortItem.id === item.id"

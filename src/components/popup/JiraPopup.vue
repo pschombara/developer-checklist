@@ -36,12 +36,12 @@ const issue = computed(() => {
     return issueStorage.getIssue(issueKey)
 })
 
-const pin = issue => issueStorage.pin(issue)
-const unpin = issue => issueStorage.unpin(issue)
-const startWork = issue => issueStorage.startWork(issue)
-const stopWork = issue => issueStorage.stopWork(issue)
+const pin = (issue: string) => issueStorage.pin(issue)
+const unpin = (issue: string) => issueStorage.unpin(issue)
+const startWork = (issue: string) => issueStorage.startWork(issue)
+const stopWork = (issue: string) => issueStorage.stopWork(issue)
 
-const openOptions = tab => {
+const openOptions = (tab: string) => {
     useMainStorage().changeMainTab(tab)
     chrome.runtime.openOptionsPage()
 }
@@ -66,7 +66,7 @@ load()
                                 v-bind="props"
                                 color="primary lighten-2"
                                 variant="text"
-                                @click="stopWork(issueName)"
+                                @click="issueName && stopWork(issueName)"
                             >
                                 <v-icon small left>fas fa-stop</v-icon>&nbsp;{{ text.stopWork }}
                             </v-btn>
@@ -75,7 +75,7 @@ load()
                                 v-bind="props"
                                 color="grey darken-2"
                                 variant="text"
-                                @click="startWork(issueName)"
+                                @click="issueName && startWork(issueName)"
                             >
                                 <v-icon small left>fas fa-play</v-icon>&nbsp; {{ text.startWork }}
                             </v-btn>

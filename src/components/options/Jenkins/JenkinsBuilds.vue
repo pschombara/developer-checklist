@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {JenkinsBuild} from '@/types/storage'
 import {computed, ref} from 'vue'
 import {useJenkinsStorage} from '@/stores/jenkins'
 import BuildSettings from '../../shared/Jenkins/BuildSettings.vue'
@@ -29,26 +30,27 @@ const searchBuild = ref('')
 const dialogDeleteBuild = ref(false)
 
 const defaultBuild = {
-    uuid: null,
-    type: null,
-    job: null,
+    uuid: null as string | null,
+    type: null as string | null,
+    job: null as string | null,
     label: '',
     name: '',
 }
 
 const dialogBuild = ref({
     open: false,
-    current: null,
+    current: null as JenkinsBuild | null,
     item: {...defaultBuild},
 })
 
-const deleteBuild = ref<Record<string, any>>({})
+const emptyBuild: JenkinsBuild = {uuid: '', type: '', job: '', label: '', name: ''}
+const deleteBuild = ref<JenkinsBuild>({...emptyBuild})
 
 const builds = computed(() => {
     return jenkinsStore.getBuilds
 })
 
-const openBuild = build => {
+const openBuild = (build: JenkinsBuild) => {
     dialogBuild.value = {
         open: true,
         current: build,
@@ -64,7 +66,7 @@ const openNewBuild = () => {
     }
 }
 
-const openDialogDeleteBuild = build => {
+const openDialogDeleteBuild = (build: JenkinsBuild) => {
     dialogDeleteBuild.value = true
     deleteBuild.value = {...build}
 }
@@ -74,14 +76,14 @@ const closeDialogBuild = () => {
     dialogBuild.value.current = null
 }
 
-const removeBuild = build => {
+const removeBuild = (build: JenkinsBuild) => {
     jenkinsStore.removeBuild(build.uuid)
     closeDialogDeleteBuild()
 }
 
 const closeDialogDeleteBuild = () => {
     dialogDeleteBuild.value = false
-    deleteBuild.value = {}
+    deleteBuild.value = {...emptyBuild}
 }
 </script>
 

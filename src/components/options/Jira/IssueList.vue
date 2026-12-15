@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 
+import type {Issue} from '@/types/storage'
 import Helper from '@/utils/helper'
 import {useIssueStorage} from '@/stores/issues'
 import {computed, ref} from 'vue'
@@ -22,21 +23,25 @@ const text = {
 }
 
 const load = ref(false)
-const deleteIssue = ref({open: false, issue: null})
+const deleteIssue = ref({open: false, issue: null as string | null})
 const issues = computed(() => issueStorage.getIssues)
-const dateFormat = date => Helper.localeDate(date)
+const dateFormat = (date: number) => Helper.localeDate(date)
 const reload = async () => {
     load.value = true
     await issueStorage.reloadFromStorage()
     load.value = false
 }
 
-const pin = issue => issueStorage.pin(issue.key)
-const unpin = issue => issueStorage.unpin(issue.key)
+const pin = (issue: Issue) => issueStorage.pin(issue.key)
+const unpin = (issue: Issue) => issueStorage.unpin(issue.key)
 
-const openDelete = item => deleteIssue.value = {open: true, issue: item.key}
+const openDelete = (item: Issue) => deleteIssue.value = {open: true, issue: item.key}
 const closeDelete = () => deleteIssue.value = {open: false, issue: null}
 const remove = () => {
+    if (null === deleteIssue.value.issue) {
+        return
+    }
+
     issueStorage.removeIssue(deleteIssue.value.issue)
     closeDelete()
 }
@@ -63,7 +68,7 @@ issueStorage.load()
                         <v-dialog v-model="deleteIssue.open" max-width="450">
                             <v-card>
                                 <v-card-title class="headline">
-                                    {{ i18n.getMessage('TitleDelete', deleteIssue.issue) }}
+                                    {{ i18n.getMessage('TitleDelete', deleteIssue.issue ?? '') }}
                                 </v-card-title>
                                 <v-card-actions>
                                     <v-spacer></v-spacer>

@@ -10,19 +10,19 @@ import BuildSettings from '../shared/Jenkins/BuildSettings.vue'
 
 const i18n = chrome.i18n
 const optionsValid = ref(false)
-const issue = ref(null)
+const issue = ref<string | null>(null)
 const message = ref()
 const copyBuildUrl = ref()
-const build = ref()
-const job = ref()
+const build = ref<number | null>(null)
+const job = ref<string>('')
 const autodetect = ref(false)
-const autoJob = ref(null)
+const autoJob = ref<Record<string, any>>({})
 const onHost = ref(false)
 
 const defaultBuild = {
-    uuid: null,
-    type: null,
-    job: null,
+    uuid: null as string | null,
+    type: null as string | null,
+    job: null as string | null,
     label: '',
     name: '',
 }
@@ -81,14 +81,14 @@ const buildUrl = computed(() => {
         return ''
     }
 
-    return jenkinsStorage.buildUrl(job.value, build.value, true)
+    return jenkinsStorage.buildUrl(job.value, build.value as number, true)
 })
 
 const load = async () => {
     await issueStorage.load()
     await jenkinsStorage.load()
 
-    optionsValid.value = jenkinsStorage.getHost && 0 < jenkinsStorage.getBuilds.length
+    optionsValid.value = !!jenkinsStorage.getHost && 0 < jenkinsStorage.getBuilds.length
 
     if (false === optionsValid.value) {
         return
@@ -105,7 +105,7 @@ const load = async () => {
     }
 }
 
-const openOptions = tab => {
+const openOptions = (tab: string) => {
     mainStorage.changeMainTab(tab)
     chrome.runtime.openOptionsPage()
 }
@@ -120,12 +120,31 @@ const copy = async () => {
     }
 }
 
-const attachToIssue = () => issueStorage.addCiBuild(issue.value, job.value, build.value)
-const exchangeInIssue = () => issueStorage.exchangeCiBuild(issue.value, job.value, build.value)
+const attachToIssue = () => {
+    if (null === issue.value || null === build.value) {
+        return
+    }
 
-const removeFromIssue = (job, ciBuild) => issueStorage.removeCiBuild(issue.value, job, ciBuild)
+    return issueStorage.addCiBuild(issue.value, job.value, build.value)
+}
 
-const jobName = job => {
+const exchangeInIssue = () => {
+    if (null === issue.value || null === build.value) {
+        return
+    }
+
+    return issueStorage.exchangeCiBuild(issue.value, job.value, build.value)
+}
+
+const removeFromIssue = (job: string, ciBuild: number) => {
+    if (null === issue.value) {
+        return
+    }
+
+    return issueStorage.removeCiBuild(issue.value, job, ciBuild)
+}
+
+const jobName = (job: string) => {
     const ciJob = builds.value.find(item => item.job === job)
 
     if (undefined === ciJob) {
@@ -135,7 +154,7 @@ const jobName = job => {
     return '' !== ciJob.label ? ciJob.label : ciJob.name
 }
 
-const openBuild = (job, build) => {
+const openBuild = (job: string, build: number) => {
     const url = jenkinsStorage.buildUrl(job, build, false)
 
     if ('' === url) {
@@ -145,7 +164,7 @@ const openBuild = (job, build) => {
     chrome.tabs.create({url})
 }
 
-const copyBuild = async (job, build) => {
+const copyBuild = async (job: string, build: number) => {
     const url = jenkinsStorage.buildUrl(job, build, true)
 
     if ('' === url) {
